@@ -1,11 +1,14 @@
 package com.example.beltscalecalculator
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
+import android.content.ContentValues
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -15,6 +18,8 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import java.io.File
+import java.io.FileOutputStream
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
@@ -63,6 +68,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnReset: Button
 
     private lateinit var layoutReportSection: LinearLayout
+    private lateinit var layoutReportCard: LinearLayout
     private lateinit var tvReportDate: TextView
     private lateinit var tvReportSubtitle: TextView
     private lateinit var tvReportTagBadge: TextView
@@ -103,7 +109,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvFinalBannerTitle: TextView
     private lateinit var tvFinalBannerCoef: TextView
     private lateinit var tvFinalBannerPill: TextView
-    private lateinit var btnCopyReport: Button
+    private lateinit var btnDownloadReport: Button
 
     private val indoSymbols = DecimalFormatSymbols(Locale("in", "ID")).apply {
         groupingSeparator = '.'
@@ -113,7 +119,6 @@ class MainActivity : AppCompatActivity() {
     private val pctFormatter = DecimalFormat("0.00", indoSymbols)
     private val tolFormatter = DecimalFormat("0.##", indoSymbols)
 
-    private var lastReportText: String = ""
     private var lastAutoOldCoef2: String? = null
     private var lastAutoOldCoef3: String? = null
 
@@ -154,6 +159,7 @@ class MainActivity : AppCompatActivity() {
         btnReset = findViewById(R.id.btnReset)
 
         layoutReportSection = findViewById(R.id.layoutReportSection)
+        layoutReportCard = findViewById(R.id.layoutReportCard)
         tvReportDate = findViewById(R.id.tvReportDate)
         tvReportSubtitle = findViewById(R.id.tvReportSubtitle)
         tvReportTagBadge = findViewById(R.id.tvReportTagBadge)
@@ -194,7 +200,7 @@ class MainActivity : AppCompatActivity() {
         tvFinalBannerTitle = findViewById(R.id.tvFinalBannerTitle)
         tvFinalBannerCoef = findViewById(R.id.tvFinalBannerCoef)
         tvFinalBannerPill = findViewById(R.id.tvFinalBannerPill)
-        btnCopyReport = findViewById(R.id.btnCopyReport)
+        btnDownloadReport = findViewById(R.id.btnDownloadReport)
     }
 
     private fun applyReportCardStyles() {
@@ -260,8 +266,8 @@ class MainActivity : AppCompatActivity() {
             resetAll()
         }
 
-        btnCopyReport.setOnClickListener {
-            copyReportToClipboard()
+        btnDownloadReport.setOnClickListener {
+            downloadReportAsPng()
         }
     }
 
@@ -489,16 +495,11 @@ class MainActivity : AppCompatActivity() {
             tvReportT3Status
         )
 
-        var totalActual = 0.0
-        var totalDisplay = 0.0
-        var totalDiff = 0.0
-        var combinedCoef = 1.0
-
         if (results.size > 1) {
-            totalActual = results.sumOf { it.actual }
-            totalDisplay = results.sumOf { it.display }
-            totalDiff = totalDisplay - totalActual
-            combinedCoef = roundCoef3(results.first().oldCoef * (totalActual / totalDisplay))
+            val totalActual = results.sumOf { it.actual }
+            val totalDisplay = results.sumOf { it.display }
+            val totalDiff = totalDisplay - totalActual
+            val combinedCoef = roundCoef3(results.first().oldCoef * (totalActual / totalDisplay))
 
             tvSummaryTotalActual.text = "${formatWeight(totalActual)} kg"
             tvSummaryTotalDisplay.text = "${formatWeight(totalDisplay)} kg"
@@ -524,17 +525,6 @@ class MainActivity : AppCompatActivity() {
             tvFinalBannerPill.background = createRoundedBg(Color.parseColor("#3B2F0B"), pillRadius)
             tvFinalBannerPill.setTextColor(Color.parseColor("#FBBF24"))
         }
-
-        lastReportText = buildShareableReportText(
-            dateStr = todayStr,
-            tagId = tagId,
-            tolText = tolText,
-            results = results,
-            totalActual = totalActual,
-            totalDisplay = totalDisplay,
-            totalDiff = totalDiff,
-            combinedCoef = combinedCoef
-        )
 
         layoutReportSection.visibility = View.VISIBLE
         layoutReportSection.post {
@@ -578,53 +568,92 @@ class MainActivity : AppCompatActivity() {
         tvStatus.text = result.statusMessage
     }
 
-    private fun buildShareableReportText(
-        dateStr: String,
-        tagId: String,
-        tolText: String,
-        results: List<TestResult>,
-        totalActual: Double,
-        totalDisplay: Double,
-        totalDiff: Double,
-        combinedCoef: Double
-    ): String {
-        val sb = StringBuilder()
-        sb.append("SPAN COEFFICIENT REPORT\n")
-        sb.append("Belt Scale · Tolerance ±").append(tolText).append("%\n")
-        sb.append("Tanggal : ").append(dateStr).append("\n")
-        if (tagId.isNotEmpty()) {
-            sb.append("Tag ID  : ").append(tagId).append("\n")
-        }
-        sb.append("================================\n")
-
-        for (res in results) {
-            sb.append("Test ").append(res.testNumber)
-                .append(" | Error ").append(pctFormatter.format(res.errorPct)).append("%\n")
-            sb.append("Old Coef   : ").append(formatCoef3(res.oldCoef)).append("\n")
-            sb.append("Actual     : ").append(formatWeight(res.actual)).append(" kg\n")
-            sb.append("Display    : ").append(formatWeight(res.display)).append(" kg\n")
-            sb.append("Diff       : ").append(formatDiffText(res.diff)).append("\n")
-            sb.append("Final Coef : ").append(formatCoef3(res.finalCoef)).append("\n")
-            sb.append("Status     : ").append(res.statusMessage).append("\n")
-            sb.append("--------------------------------\n")
+    private fun downloadReportAsPng() {
+        if (layoutReportSection.visibility != View.VISIBLE ||
+            layoutReportCard.width <= 0 ||
+            layoutReportCard.height <= 0
+        ) {
+            Toast.makeText(this, "Hitung laporan terlebih dahulu sebelum mengunduh", Toast.LENGTH_SHORT).show()
+            return
         }
 
-        if (results.size > 1) {
-            sb.append("SUMMARY GABUNGAN\n")
-            sb.append("Total Actual  : ").append(formatWeight(totalActual)).append(" kg\n")
-            sb.append("Total Display : ").append(formatWeight(totalDisplay)).append(" kg\n")
-            sb.append("Total Diff    : ").append(formatDiffText(totalDiff)).append("\n")
-            sb.append("Combined Coef : ").append(formatCoef3(combinedCoef)).append("\n")
-            sb.append("--------------------------------\n")
+        val rawTag = etTagId.text.toString().trim()
+        val safeTag = if (rawTag.isEmpty()) {
+            "BeltScale"
+        } else {
+            rawTag.replace(Regex("[^A-Za-z0-9_-]"), "_")
         }
+        val dateForFile = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(Date())
+        val fileName = "SpanReport_${safeTag}_${dateForFile}.png"
 
-        val last = results.last()
-        sb.append("FINAL COEF (TEST ").append(last.testNumber).append(") : ")
-            .append(formatCoef3(last.finalCoef)).append("\n")
-        sb.append(last.statusMessage)
-            .append(" · Accuracy ").append(pctFormatter.format(last.accuracy)).append("%")
+        val bitmap = captureHighResBitmap(layoutReportCard, scaleFactor = 2f)
+        try {
+            saveBitmapToMediaStore(bitmap, fileName)
+            Toast.makeText(this, "Laporan berhasil disimpan ke Galeri/Download!", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Gagal menyimpan laporan: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+        } finally {
+            bitmap.recycle()
+        }
+    }
 
-        return sb.toString()
+    private fun captureHighResBitmap(view: View, scaleFactor: Float): Bitmap {
+        val targetWidth = (view.width * scaleFactor).toInt().coerceAtLeast(1)
+        val targetHeight = (view.height * scaleFactor).toInt().coerceAtLeast(1)
+        val bitmap = Bitmap.createBitmap(targetWidth, targetHeight, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.parseColor("#0D0E12"))
+        canvas.scale(scaleFactor, scaleFactor)
+        view.draw(canvas)
+        return bitmap
+    }
+
+    private fun saveBitmapToMediaStore(bitmap: Bitmap, fileName: String) {
+        val resolver = contentResolver
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val contentValues = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+                put(MediaStore.Downloads.MIME_TYPE, "image/png")
+                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                put(MediaStore.Downloads.IS_PENDING, 1)
+            }
+            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)
+                ?: throw IllegalStateException("Tidak dapat membuat file di MediaStore Downloads")
+            try {
+                resolver.openOutputStream(uri)?.use { out ->
+                    if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) {
+                        throw IllegalStateException("Gagal menulis gambar PNG")
+                    }
+                } ?: throw IllegalStateException("OutputStream tidak tersedia")
+
+                contentValues.clear()
+                contentValues.put(MediaStore.Downloads.IS_PENDING, 0)
+                resolver.update(uri, contentValues, null, null)
+            } catch (e: Exception) {
+                resolver.delete(uri, null, null)
+                throw e
+            }
+        } else {
+            val downloadsDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: filesDir
+            if (!downloadsDir.exists()) {
+                downloadsDir.mkdirs()
+            }
+            val imageFile = File(downloadsDir, fileName)
+            FileOutputStream(imageFile).use { out ->
+                if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) {
+                    throw IllegalStateException("Gagal menulis gambar PNG")
+                }
+            }
+
+            val values = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
+                put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                put(MediaStore.Images.Media.DATE_ADDED, System.currentTimeMillis() / 1000)
+                @Suppress("DEPRECATION")
+                put(MediaStore.Images.Media.DATA, imageFile.absolutePath)
+            }
+            resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+        }
     }
 
     private fun showBestPracticeDialog() {
@@ -653,17 +682,6 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun copyReportToClipboard() {
-        if (lastReportText.isEmpty()) {
-            Toast.makeText(this, "Belum ada laporan untuk disalin", Toast.LENGTH_SHORT).show()
-            return
-        }
-        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        val clip = ClipData.newPlainText("SpanCoefficientReport", lastReportText)
-        clipboard.setPrimaryClip(clip)
-        Toast.makeText(this, "Report berhasil disalin ke Clipboard", Toast.LENGTH_SHORT).show()
-    }
-
     private fun resetAll() {
         etTagId.text.clear()
         etTolerance.setText("0.5")
@@ -687,7 +705,6 @@ class MainActivity : AppCompatActivity() {
         lastAutoOldCoef3 = null
 
         layoutReportSection.visibility = View.GONE
-        lastReportText = ""
     }
 
     private fun parseDouble(raw: String): Double? {
