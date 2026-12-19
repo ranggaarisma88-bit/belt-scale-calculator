@@ -1,138 +1,105 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://android.com"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:padding="16dp">
+package com.example.beltscalecalculator
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import kotlin.math.abs
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Coefficient Calculator"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+class MainActivity : AppCompatActivity() {
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:text="Belt Scale · Span Correction"
-            android:textColor="#666666" />
+    private var isTest2Visible = false
 
-        <EditText
-            android:id="@+id/etTagId"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Tag ID (Optional)" />
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
 
-        <EditText
-            android:id="@+id/etTolerance"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Tolerance (±%)"
-            android:inputType="numberDecimal"
-            android:text="0.5" />
+        val etTagId = findViewById<EditText>(R.id.etTagId)
+        val etTolerance = findViewById<EditText>(R.id.etTolerance)
+        val etOldCoef1 = findViewById<EditText>(R.id.etOldCoef1)
+        val etActual1 = findViewById<EditText>(R.id.etActual1)
+        val etDisplay1 = findViewById<EditText>(R.id.etDisplay1)
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Test 1 (Init = 1.000)"
-            android:textStyle="bold" />
+        val btnToggleTest2 = findViewById<Button>(R.id.btnToggleTest2)
+        val layoutTest2 = findViewById<LinearLayout>(R.id.layoutTest2)
+        val etActual2 = findViewById<EditText>(R.id.etActual2)
+        val etDisplay2 = findViewById<EditText>(R.id.etDisplay2)
 
-        <EditText
-            android:id="@+id/etOldCoef1"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Old Coef (K1) - Default 1.0"
-            android:inputType="numberDecimal" />
+        val btnCalculate = findViewById<Button>(R.id.btnCalculate)
+        val btnReset = findViewById<Button>(R.id.btnReset)
+        val tvResult = findViewById<TextView>(R.id.tvResult)
 
-        <EditText
-            android:id="@+id/etActual1"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Actual (kg)"
-            android:inputType="numberDecimal" />
+        btnToggleTest2.setOnClickListener {
+            isTest2Visible = !isTest2Visible
+            if (isTest2Visible) {
+                layoutTest2.visibility = View.VISIBLE
+                btnToggleTest2.text = "- Remove Test 2"
+            } else {
+                layoutTest2.visibility = View.GONE
+                btnToggleTest2.text = "+ Add Test 2"
+                etActual2.text.clear()
+                etDisplay2.text.clear()
+            }
+        }
 
-        <EditText
-            android:id="@+id/etDisplay1"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Display (kg)"
-            android:inputType="numberDecimal" />
+        btnCalculate.setOnClickListener {
+            val tagId = etTagId.text.toString().ifBlank { "-" }
+            val tolerance = etTolerance.text.toString().toDoubleOrNull() ?: 0.5
+            val oldCoef = etOldCoef1.text.toString().toDoubleOrNull() ?: 1.000
+            val actual1 = etActual1.text.toString().toDoubleOrNull()
+            val display1 = etDisplay1.text.toString().toDoubleOrNull()
 
-        <Button
-            android:id="@+id/btnToggleTest2"
-            style="?android:attr/borderlessButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="+ Add Test 2"
-            android:textColor="#1976D2" />
+            if (actual1 == null || display1 == null || display1 == 0.0 || actual1 == 0.0) {
+                Toast.makeText(this, "Isi Actual dan Display Test 1 dengan benar", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
 
-        <LinearLayout
-            android:id="@+id/layoutTest2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
+            val diff1 = display1 - actual1
+            val errorPct1 = (diff1 / actual1) * 100.0
+            val newCoef1 = oldCoef * (actual1 / display1)
+            val status1 = if (abs(errorPct1) <= tolerance) "PASS (In Tolerance)" else "OUT OF TOLERANCE"
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Test 2"
-                android:textStyle="bold" />
+            val sb = StringBuilder()
+            sb.append("Tag ID: $tagId\n")
+            sb.append("Tolerance: ±$tolerance%\n\n")
+            sb.append("--- TEST 1 ---\n")
+            sb.append("Diff: %.2f kg\n".format(diff1))
+            sb.append("Error: %.3f%% [%s]\n".format(errorPct1, status1))
+            sb.append("New Coef: %.5f\n".format(newCoef1))
 
-            <EditText
-                android:id="@+id/etActual2"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Actual 2 (kg)"
-                android:inputType="numberDecimal" />
+            if (isTest2Visible) {
+                val actual2 = etActual2.text.toString().toDoubleOrNull()
+                val display2 = etDisplay2.text.toString().toDoubleOrNull()
 
-            <EditText
-                android:id="@+id/etDisplay2"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Display 2 (kg)"
-                android:inputType="numberDecimal" />
-        </LinearLayout>
+                if (actual2 != null && display2 != null && actual2 != 0.0 && display2 != 0.0) {
+                    val diff2 = display2 - actual2
+                    val errorPct2 = (diff2 / actual2) * 100.0
+                    val newCoef2 = newCoef1 * (actual2 / display2)
+                    val status2 = if (abs(errorPct2) <= tolerance) "PASS (In Tolerance)" else "OUT OF TOLERANCE"
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="horizontal">
+                    sb.append("\n--- TEST 2 (Verifikasi) ---\n")
+                    sb.append("Diff: %.2f kg\n".format(diff2))
+                    sb.append("Error: %.3f%% [%s]\n".format(errorPct2, status2))
+                    sb.append("Adjusted Coef: %.5f\n".format(newCoef2))
+                }
+            }
 
-            <Button
-                android:id="@+id/btnCalculate"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:layout_weight="1"
-                android:text="Calculate" />
+            tvResult.text = sb.toString()
+        }
 
-            <Button
-                android:id="@+id/btnReset"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Reset" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvResult"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:background="#F5F5F5"
-            android:padding="12dp"
-            android:text="Hasil akan muncul di sini..."
-            android:textSize="15sp" />
-
-    </LinearLayout>
-</ScrollView>
+        btnReset.setOnClickListener {
+            etTagId.text.clear()
+            etTolerance.setText("0.5")
+            etOldCoef1.text.clear()
+            etActual1.text.clear()
+            etDisplay1.text.clear()
+            etActual2.text.clear()
+            etDisplay2.text.clear()
+            tvResult.text = "Hasil akan muncul di sini..."
+        }
+    }
+}
