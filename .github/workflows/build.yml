@@ -5,6 +5,9 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,11 +16,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Fixed Signing Key
+      - name: Setup Permanent Signing Key
         run: |
           mkdir -p ~/.android
-          rm -f ~/.android/debug.keystore
-          keytool -genkey -noprompt -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=BeltScale,O=FieldTool,C=ID"
+          if [ ! -f debug.keystore ]; then
+            keytool -genkey -noprompt -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=BeltScale,O=FieldTool,C=ID"
+            git config user.name "github-actions"
+            git config user.email "github-actions@github.com"
+            git add debug.keystore
+            git commit -m "Save permanent signing keystore [skip ci]"
+            git push
+          fi
+          cp debug.keystore ~/.android/debug.keystore
 
       - name: Generate Drawables & Fix XML
         run: |
@@ -88,10 +98,14 @@ jobs:
           gradle-version: '8.5'
 
       - name: Build Debug APK
-        run: gradle assembleDebug
+        run: |
+          gradle assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk BeltScaleCalculator.apk
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Publish GitHub Release (Direct APK)
+        uses: softprops/action-gh-release@v2
         with:
-          name: BeltScaleCalculator-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          tag_name: v1.0.${{ github.run_number }}
+          name: Belt Scale Calculator v1.0.${{ github.run_number }}
+          body: "Build otomatis Android Native (Charcoal Dark Industrial + Signed Keystore)."
+          files: BeltScaleCalculator.apk
