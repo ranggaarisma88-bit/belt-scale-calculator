@@ -32,9 +32,9 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.02"
-                    android:text="Coefficient Calculator"
+                    android:text="Span Coefficient Calculator"
                     android:textColor="#F3F4F6"
-                    android:textSize="22sp"
+                    android:textSize="21sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -43,7 +43,7 @@
                     android:layout_marginTop="4dp"
                     android:fontFamily="monospace"
                     android:letterSpacing="0.08"
-                    android:text="BELT SCALE · SPAN CORRECTION"
+                    android:text="PRECIA MOLEN i40 BS · DROP TEST"
                     android:textColor="#9CA3AF"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -65,7 +65,7 @@
                 android:textStyle="bold|italic" />
         </RelativeLayout>
 
-        <!-- Row: TAG ID & TOLERANCE -->
+        <!-- Row 2 Kolom: TAG ID & TOLERANCE -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -86,7 +86,7 @@
                     android:layout_marginBottom="6dp"
                     android:fontFamily="monospace"
                     android:letterSpacing="0.06"
-                    android:text="TAG ID"
+                    android:text="TAG ID (OPTIONAL)"
                     android:textColor="#9CA3AF"
                     android:textSize="11sp" />
 
@@ -96,7 +96,7 @@
                     android:layout_height="48dp"
                     android:background="@drawable/bg_input"
                     android:fontFamily="monospace"
-                    android:hint="e.g. BC-101"
+                    android:hint="e.g. BW-01"
                     android:inputType="textCapCharacters"
                     android:maxLines="1"
                     android:paddingHorizontal="14dp"
@@ -174,7 +174,7 @@
                     android:fontFamily="monospace"
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="4dp"
-                    android:text="Init = 1.000"
+                    android:text="Default = 1.000"
                     android:textColor="#9CA3AF"
                     android:textSize="11sp" />
             </RelativeLayout>
@@ -185,7 +185,7 @@
                 android:layout_marginBottom="6dp"
                 android:fontFamily="monospace"
                 android:letterSpacing="0.06"
-                android:text="OLD COEF (K1)"
+                android:text="OLD COEF"
                 android:textColor="#9CA3AF"
                 android:textSize="11sp" />
 
@@ -222,13 +222,13 @@
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="6dp"
                         android:fontFamily="monospace"
-                        android:letterSpacing="0.06"
-                        android:text="ACTUAL (KG)"
+                        android:letterSpacing="0.04"
+                        android:text="WB / TIMBANGAN (KG)"
                         android:textColor="#9CA3AF"
-                        android:textSize="11sp" />
+                        android:textSize="10sp" />
 
                     <EditText
-                        android:id="@+id/etActual1"
+                        android:id="@+id/etWb1"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:background="@drawable/bg_input"
@@ -254,13 +254,13 @@
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="6dp"
                         android:fontFamily="monospace"
-                        android:letterSpacing="0.06"
-                        android:text="DISPLAY (KG)"
+                        android:letterSpacing="0.04"
+                        android:text="BW / i40 BS (KG)"
                         android:textColor="#9CA3AF"
-                        android:textSize="11sp" />
+                        android:textSize="10sp" />
 
                     <EditText
-                        android:id="@+id/etDisplay1"
+                        android:id="@+id/etBw1"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:background="@drawable/bg_input"
@@ -328,7 +328,7 @@
                     android:fontFamily="monospace"
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="4dp"
-                    android:text="Auto Final K1"
+                    android:text="Auto dari Test 1"
                     android:textColor="#9CA3AF"
                     android:textSize="11sp" />
             </RelativeLayout>
@@ -339,7 +339,7 @@
                 android:layout_marginBottom="6dp"
                 android:fontFamily="monospace"
                 android:letterSpacing="0.06"
-                android:text="OLD COEF (K2)"
+                android:text="OLD COEF"
                 android:textColor="#9CA3AF"
                 android:textSize="11sp" />
 
@@ -350,7 +350,7 @@
                 android:layout_marginBottom="14dp"
                 android:background="@drawable/bg_input"
                 android:fontFamily="monospace"
-                android:hint="Auto dari Test 1"
+                android:hint="Auto New Coef Test 1"
                 android:inputType="numberDecimal"
                 android:maxLines="1"
                 android:paddingHorizontal="14dp"
@@ -376,13 +376,13 @@
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="6dp"
                         android:fontFamily="monospace"
-                        android:letterSpacing="0.06"
-                        android:text="ACTUAL (KG)"
+                        android:letterSpacing="0.04"
+                        android:text="WB / TIMBANGAN (KG)"
                         android:textColor="#9CA3AF"
-                        android:textSize="11sp" />
+                        android:textSize="10sp" />
 
                     <EditText
-                        android:id="@+id/etActual2"
+                        android:id="@+id/etWb2"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:background="@drawable/bg_input"
@@ -408,13 +408,13 @@
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="6dp"
                         android:fontFamily="monospace"
-                        android:letterSpacing="0.06"
-                        android:text="DISPLAY (KG)"
+                        android:letterSpacing="0.04"
+                        android:text="BW / i40 BS (KG)"
                         android:textColor="#9CA3AF"
-                        android:textSize="11sp" />
+                        android:textSize="10sp" />
 
                     <EditText
-                        android:id="@+id/etDisplay2"
+                        android:id="@+id/etBw2"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:background="@drawable/bg_input"
@@ -483,7 +483,7 @@
                     android:fontFamily="monospace"
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="4dp"
-                    android:text="Auto Final K2"
+                    android:text="Auto dari Test 2"
                     android:textColor="#9CA3AF"
                     android:textSize="11sp" />
             </RelativeLayout>
@@ -494,7 +494,7 @@
                 android:layout_marginBottom="6dp"
                 android:fontFamily="monospace"
                 android:letterSpacing="0.06"
-                android:text="OLD COEF (K3)"
+                android:text="OLD COEF"
                 android:textColor="#9CA3AF"
                 android:textSize="11sp" />
 
@@ -505,7 +505,7 @@
                 android:layout_marginBottom="14dp"
                 android:background="@drawable/bg_input"
                 android:fontFamily="monospace"
-                android:hint="Auto dari Test 2"
+                android:hint="Auto New Coef Test 2"
                 android:inputType="numberDecimal"
                 android:maxLines="1"
                 android:paddingHorizontal="14dp"
@@ -531,13 +531,13 @@
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="6dp"
                         android:fontFamily="monospace"
-                        android:letterSpacing="0.06"
-                        android:text="ACTUAL (KG)"
+                        android:letterSpacing="0.04"
+                        android:text="WB / TIMBANGAN (KG)"
                         android:textColor="#9CA3AF"
-                        android:textSize="11sp" />
+                        android:textSize="10sp" />
 
                     <EditText
-                        android:id="@+id/etActual3"
+                        android:id="@+id/etWb3"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:background="@drawable/bg_input"
@@ -563,13 +563,13 @@
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="6dp"
                         android:fontFamily="monospace"
-                        android:letterSpacing="0.06"
-                        android:text="DISPLAY (KG)"
+                        android:letterSpacing="0.04"
+                        android:text="BW / i40 BS (KG)"
                         android:textColor="#9CA3AF"
-                        android:textSize="11sp" />
+                        android:textSize="10sp" />
 
                     <EditText
-                        android:id="@+id/etDisplay3"
+                        android:id="@+id/etBw3"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:background="@drawable/bg_input"
@@ -590,7 +590,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:layout_marginBottom="22dp"
+            android:layout_marginBottom="18dp"
             android:orientation="horizontal">
 
             <androidx.appcompat.widget.AppCompatButton
@@ -624,807 +624,63 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- SPAN COEFFICIENT REPORT SECTION -->
+        <!-- Result Card (Log Book Report) -->
         <LinearLayout
-            android:id="@+id/layoutReportSection"
+            android:id="@+id/layoutResultCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/bg_card"
             android:orientation="vertical"
+            android:padding="16dp"
             android:visibility="gone">
 
-            <!-- Report Dark Header -->
-            <LinearLayout
-                android:id="@+id/layoutReportHeader"
+            <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:background="@drawable/bg_card"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_centerVertical="true"
-                        android:layout_marginEnd="8dp"
-                        android:layout_toStartOf="@+id/tvReportDate"
-                        android:fontFamily="monospace"
-                        android:letterSpacing="0.08"
-                        android:text="SPAN COEFFICIENT REPORT"
-                        android:textColor="#F9FAFB"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvReportDate"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
-                        android:fontFamily="monospace"
-                        android:text="01/01/2025"
-                        android:textColor="#9CA3AF"
-                        android:textSize="11sp" />
-                </RelativeLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/tvReportSubtitle"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="sans-serif"
-                        android:text="Belt Scale · Tolerance ±0,5%"
-                        android:textColor="#9CA3AF"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/tvReportTagBadge"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="#0F1115"
-                        android:fontFamily="monospace"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="4dp"
-                        android:text="TAG: -"
-                        android:textColor="#E5E7EB"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Report Detail Card: Test 1 -->
-            <LinearLayout
-                android:id="@+id/cardReportTest1"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                android:background="#FFFFFF"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_centerVertical="true"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="Test 1"
-                        android:textColor="#0F172A"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvReportT1Error"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
-                        android:fontFamily="monospace"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="4dp"
-                        android:text="Error 0,00%"
-                        android:textColor="#065F46"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </RelativeLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:text="OLD COEF"
-                            android:textColor="#64748B"
-                            android:textSize="10sp" />
-
-                        <TextView
-                            android:id="@+id/tvReportT1OldCoef"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="monospace"
-                            android:text="1.000"
-                            android:textColor="#0F172A"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:text="ACTUAL"
-                            android:textColor="#64748B"
-                            android:textSize="10sp" />
-
-                        <TextView
-                            android:id="@+id/tvReportT1Actual"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="monospace"
-                            android:text="0 kg"
-                            android:textColor="#0F172A"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:text="DISPLAY"
-                            android:textColor="#64748B"
-                            android:textSize="10sp" />
-
-                        <TextView
-                            android:id="@+id/tvReportT1Display"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="monospace"
-                            android:text="0 kg"
-                            android:textColor="#0F172A"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginBottom="10dp"
-                    android:background="#E2E8F0" />
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <TextView
-                        android:id="@+id/tvReportT1Diff"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_centerVertical="true"
-                        android:layout_marginEnd="8dp"
-                        android:layout_toStartOf="@+id/tvReportT1FinalCoef"
-                        android:fontFamily="sans-serif"
-                        android:text="Diff: 0 kg (Pas)"
-                        android:textColor="#334155"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/tvReportT1FinalCoef"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
-                        android:fontFamily="monospace"
-                        android:text="Final: 1.000"
-                        android:textColor="#0F172A"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-                </RelativeLayout>
-
-                <TextView
-                    android:id="@+id/tvReportT1Status"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:fontFamily="sans-serif"
-                    android:text="Error &lt; 0,5% · Pertahankan Old Coef"
-                    android:textColor="#475569"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <!-- Report Detail Card: Test 2 -->
-            <LinearLayout
-                android:id="@+id/cardReportTest2"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                android:background="#FFFFFF"
-                android:orientation="vertical"
-                android:padding="16dp"
-                android:visibility="gone">
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_centerVertical="true"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="Test 2"
-                        android:textColor="#0F172A"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvReportT2Error"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
-                        android:fontFamily="monospace"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="4dp"
-                        android:text="Error 0,00%"
-                        android:textColor="#065F46"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </RelativeLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:text="OLD COEF"
-                            android:textColor="#64748B"
-                            android:textSize="10sp" />
-
-                        <TextView
-                            android:id="@+id/tvReportT2OldCoef"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="monospace"
-                            android:text="1.000"
-                            android:textColor="#0F172A"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:text="ACTUAL"
-                            android:textColor="#64748B"
-                            android:textSize="10sp" />
-
-                        <TextView
-                            android:id="@+id/tvReportT2Actual"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="monospace"
-                            android:text="0 kg"
-                            android:textColor="#0F172A"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:text="DISPLAY"
-                            android:textColor="#64748B"
-                            android:textSize="10sp" />
-
-                        <TextView
-                            android:id="@+id/tvReportT2Display"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="monospace"
-                            android:text="0 kg"
-                            android:textColor="#0F172A"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginBottom="10dp"
-                    android:background="#E2E8F0" />
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <TextView
-                        android:id="@+id/tvReportT2Diff"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_centerVertical="true"
-                        android:layout_marginEnd="8dp"
-                        android:layout_toStartOf="@+id/tvReportT2FinalCoef"
-                        android:fontFamily="sans-serif"
-                        android:text="Diff: 0 kg (Pas)"
-                        android:textColor="#334155"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/tvReportT2FinalCoef"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
-                        android:fontFamily="monospace"
-                        android:text="Final: 1.000"
-                        android:textColor="#0F172A"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-                </RelativeLayout>
-
-                <TextView
-                    android:id="@+id/tvReportT2Status"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:fontFamily="sans-serif"
-                    android:text="Error &lt; 0,5% · Pertahankan Old Coef"
-                    android:textColor="#475569"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <!-- Report Detail Card: Test 3 -->
-            <LinearLayout
-                android:id="@+id/cardReportTest3"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                android:background="#FFFFFF"
-                android:orientation="vertical"
-                android:padding="16dp"
-                android:visibility="gone">
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_centerVertical="true"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="Test 3"
-                        android:textColor="#0F172A"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvReportT3Error"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
-                        android:fontFamily="monospace"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="4dp"
-                        android:text="Error 0,00%"
-                        android:textColor="#065F46"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </RelativeLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:text="OLD COEF"
-                            android:textColor="#64748B"
-                            android:textSize="10sp" />
-
-                        <TextView
-                            android:id="@+id/tvReportT3OldCoef"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="monospace"
-                            android:text="1.000"
-                            android:textColor="#0F172A"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:text="ACTUAL"
-                            android:textColor="#64748B"
-                            android:textSize="10sp" />
-
-                        <TextView
-                            android:id="@+id/tvReportT3Actual"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="monospace"
-                            android:text="0 kg"
-                            android:textColor="#0F172A"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:text="DISPLAY"
-                            android:textColor="#64748B"
-                            android:textSize="10sp" />
-
-                        <TextView
-                            android:id="@+id/tvReportT3Display"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="monospace"
-                            android:text="0 kg"
-                            android:textColor="#0F172A"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginBottom="10dp"
-                    android:background="#E2E8F0" />
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <TextView
-                        android:id="@+id/tvReportT3Diff"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_centerVertical="true"
-                        android:layout_marginEnd="8dp"
-                        android:layout_toStartOf="@+id/tvReportT3FinalCoef"
-                        android:fontFamily="sans-serif"
-                        android:text="Diff: 0 kg (Pas)"
-                        android:textColor="#334155"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/tvReportT3FinalCoef"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
-                        android:fontFamily="monospace"
-                        android:text="Final: 1.000"
-                        android:textColor="#0F172A"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-                </RelativeLayout>
-
-                <TextView
-                    android:id="@+id/tvReportT3Status"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:fontFamily="sans-serif"
-                    android:text="Error &lt; 0,5% · Pertahankan Old Coef"
-                    android:textColor="#475569"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <!-- Summary Gabungan Card (Shown when > 1 Test) -->
-            <LinearLayout
-                android:id="@+id/cardReportSummary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:background="#F8FAFC"
-                android:orientation="vertical"
-                android:padding="16dp"
-                android:visibility="gone">
+                android:layout_marginBottom="12dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
                     android:fontFamily="monospace"
-                    android:letterSpacing="0.06"
-                    android:text="SUMMARY GABUNGAN"
-                    android:textColor="#0F172A"
+                    android:letterSpacing="0.08"
+                    android:text="LOG BOOK REPORT"
+                    android:textColor="#F3F4F6"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="10dp"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:text="TOTAL ACTUAL"
-                            android:textColor="#64748B"
-                            android:textSize="10sp" />
-
-                        <TextView
-                            android:id="@+id/tvSummaryTotalActual"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="monospace"
-                            android:text="0 kg"
-                            android:textColor="#0F172A"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:text="TOTAL DISPLAY"
-                            android:textColor="#64748B"
-                            android:textSize="10sp" />
-
-                        <TextView
-                            android:id="@+id/tvSummaryTotalDisplay"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="monospace"
-                            android:text="0 kg"
-                            android:textColor="#0F172A"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:text="TOTAL DIFF"
-                            android:textColor="#64748B"
-                            android:textSize="10sp" />
-
-                        <TextView
-                            android:id="@+id/tvSummaryTotalDiff"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="monospace"
-                            android:text="0 kg (Pas)"
-                            android:textColor="#0F172A"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:text="COMBINED COEF"
-                            android:textColor="#64748B"
-                            android:textSize="10sp" />
-
-                        <TextView
-                            android:id="@+id/tvSummaryCombinedCoef"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="monospace"
-                            android:text="1.000"
-                            android:textColor="#0F172A"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Closing Dark Final Banner -->
-            <LinearLayout
-                android:id="@+id/layoutFinalBanner"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:background="@drawable/bg_card"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="22dp">
-
                 <TextView
-                    android:id="@+id/tvFinalBannerTitle"
+                    android:id="@+id/tvReportDate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
                     android:fontFamily="monospace"
-                    android:letterSpacing="0.1"
-                    android:text="FINAL COEF (TEST 1)"
+                    android:text="01/01/2025"
                     android:textColor="#9CA3AF"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:textSize="11sp" />
+            </RelativeLayout>
 
-                <TextView
-                    android:id="@+id/tvFinalBannerCoef"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:layout_marginBottom="12dp"
-                    android:fontFamily="monospace"
-                    android:text="1.000"
-                    android:textColor="#FFFFFF"
-                    android:textSize="36sp"
-                    android:textStyle="bold" />
+            <TextView
+                android:id="@+id/tvResult"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/bg_input"
+                android:fontFamily="monospace"
+                android:lineSpacingExtra="4dp"
+                android:padding="14dp"
+                android:textColor="#E5E7EB"
+                android:textIsSelectable="true"
+                android:textSize="12sp" />
 
-                <TextView
-                    android:id="@+id/tvFinalBannerPill"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:gravity="center"
-                    android:paddingHorizontal="14dp"
-                    android:paddingVertical="7dp"
-                    android:text="Error &lt; 0,5% · Pertahankan Old Coef · Accuracy 99,83%"
-                    android:textColor="#34D399"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Copy Report Button -->
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnCopyReport"
                 android:layout_width="match_parent"
                 android:layout_height="46dp"
-                android:layout_marginBottom="16dp"
                 android:background="@drawable/bg_btn_dark"
                 android:fontFamily="monospace"
                 android:letterSpacing="0.08"
@@ -1446,7 +702,7 @@
             android:layout_marginTop="8dp"
             android:fontFamily="monospace"
             android:gravity="center"
-            android:text="Diff = Display - Actual | Error = |Diff ÷ Actual| × 100"
+            android:text="Diff = BW - WB | New Coef = (WB ÷ BW) × Old Coef"
             android:textColor="#6B7280"
             android:textSize="10sp" />
 
