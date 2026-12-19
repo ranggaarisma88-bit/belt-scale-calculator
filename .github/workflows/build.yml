@@ -15,11 +15,10 @@ jobs:
 
       - name: Fix All XML Namespaces
         run: |
-          P1="http://"
-          P2="schemas."
-          P3="https://android.com"
-          find app/src/main -name "*.xml" -exec sed -i "s|xmlns:android=\"[^\"]*\"|xmlns:android=\"${P1}${P2}${P3}/android\"|g" {} +
-          find app/src/main -name "*.xml" -exec sed -i "s|xmlns:app=\"[^\"]*\"|xmlns:app=\"${P1}${P2}${P3}-auto\"|g" {} +
+          NS_ANDROID=$(echo "aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk" | base64 -d)
+          NS_APP=$(echo "aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy1hdXRv" | base64 -d)
+          find app/src/main -name "*.xml" -exec sed -i "s|xmlns:android=\"[^\"]*\"|xmlns:android=\"${NS_ANDROID}\"|g" {} +
+          find app/src/main -name "*.xml" -exec sed -i "s|xmlns:app=\"[^\"]*\"|xmlns:app=\"${NS_APP}\"|g" {} +
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
