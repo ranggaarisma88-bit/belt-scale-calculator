@@ -4,38 +4,118 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.text.Spannable
-import android.text.SpannableStringBuilder
-import android.text.style.ForegroundColorSpan
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.roundToLong
 
 class MainActivity : AppCompatActivity() {
 
+    private data class TestResult(
+        val testNumber: Int,
+        val oldCoef: Double,
+        val actual: Double,
+        val display: Double,
+        val diff: Double,
+        val errorPct: Double,
+        val accuracy: Double,
+        val finalCoef: Double,
+        val isHeld: Boolean,
+        val statusMessage: String
+    )
+
+    private lateinit var scrollView: ScrollView
     private lateinit var btnInfo: Button
     private lateinit var etTagId: EditText
     private lateinit var etTolerance: EditText
+
     private lateinit var etOldCoef1: EditText
     private lateinit var etActual1: EditText
     private lateinit var etDisplay1: EditText
+
     private lateinit var btnToggleTest2: Button
     private lateinit var layoutTest2: LinearLayout
+    private lateinit var etOldCoef2: EditText
     private lateinit var etActual2: EditText
     private lateinit var etDisplay2: EditText
+
+    private lateinit var btnToggleTest3: Button
+    private lateinit var layoutTest3: LinearLayout
+    private lateinit var etOldCoef3: EditText
+    private lateinit var etActual3: EditText
+    private lateinit var etDisplay3: EditText
+
     private lateinit var btnCalculate: Button
     private lateinit var btnReset: Button
-    private lateinit var layoutResultCard: LinearLayout
-    private lateinit var tvResult: TextView
-    private lateinit var btnCopy: Button
+
+    private lateinit var layoutReportSection: LinearLayout
+    private lateinit var tvReportDate: TextView
+    private lateinit var tvReportSubtitle: TextView
+    private lateinit var tvReportTagBadge: TextView
+
+    private lateinit var cardReportTest1: LinearLayout
+    private lateinit var tvReportT1Error: TextView
+    private lateinit var tvReportT1OldCoef: TextView
+    private lateinit var tvReportT1Actual: TextView
+    private lateinit var tvReportT1Display: TextView
+    private lateinit var tvReportT1Diff: TextView
+    private lateinit var tvReportT1FinalCoef: TextView
+    private lateinit var tvReportT1Status: TextView
+
+    private lateinit var cardReportTest2: LinearLayout
+    private lateinit var tvReportT2Error: TextView
+    private lateinit var tvReportT2OldCoef: TextView
+    private lateinit var tvReportT2Actual: TextView
+    private lateinit var tvReportT2Display: TextView
+    private lateinit var tvReportT2Diff: TextView
+    private lateinit var tvReportT2FinalCoef: TextView
+    private lateinit var tvReportT2Status: TextView
+
+    private lateinit var cardReportTest3: LinearLayout
+    private lateinit var tvReportT3Error: TextView
+    private lateinit var tvReportT3OldCoef: TextView
+    private lateinit var tvReportT3Actual: TextView
+    private lateinit var tvReportT3Display: TextView
+    private lateinit var tvReportT3Diff: TextView
+    private lateinit var tvReportT3FinalCoef: TextView
+    private lateinit var tvReportT3Status: TextView
+
+    private lateinit var cardReportSummary: LinearLayout
+    private lateinit var tvSummaryTotalActual: TextView
+    private lateinit var tvSummaryTotalDisplay: TextView
+    private lateinit var tvSummaryTotalDiff: TextView
+    private lateinit var tvSummaryCombinedCoef: TextView
+
+    private lateinit var tvFinalBannerTitle: TextView
+    private lateinit var tvFinalBannerCoef: TextView
+    private lateinit var tvFinalBannerPill: TextView
+    private lateinit var btnCopyReport: Button
+
+    private val indoSymbols = DecimalFormatSymbols(Locale("in", "ID")).apply {
+        groupingSeparator = '.'
+        decimalSeparator = ','
+    }
+    private val weightFormatter = DecimalFormat("#,##0.##", indoSymbols)
+    private val pctFormatter = DecimalFormat("0.00", indoSymbols)
+    private val tolFormatter = DecimalFormat("0.##", indoSymbols)
+
+    private var lastReportText: String = ""
+    private var lastAutoOldCoef2: String? = null
+    private var lastAutoOldCoef3: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,206 +124,544 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         initViews()
+        applyReportCardStyles()
         setupListeners()
     }
 
     private fun initViews() {
+        scrollView = findViewById(R.id.scrollView)
         btnInfo = findViewById(R.id.btnInfo)
         etTagId = findViewById(R.id.etTagId)
         etTolerance = findViewById(R.id.etTolerance)
+
         etOldCoef1 = findViewById(R.id.etOldCoef1)
         etActual1 = findViewById(R.id.etActual1)
         etDisplay1 = findViewById(R.id.etDisplay1)
+
         btnToggleTest2 = findViewById(R.id.btnToggleTest2)
         layoutTest2 = findViewById(R.id.layoutTest2)
+        etOldCoef2 = findViewById(R.id.etOldCoef2)
         etActual2 = findViewById(R.id.etActual2)
         etDisplay2 = findViewById(R.id.etDisplay2)
+
+        btnToggleTest3 = findViewById(R.id.btnToggleTest3)
+        layoutTest3 = findViewById(R.id.layoutTest3)
+        etOldCoef3 = findViewById(R.id.etOldCoef3)
+        etActual3 = findViewById(R.id.etActual3)
+        etDisplay3 = findViewById(R.id.etDisplay3)
+
         btnCalculate = findViewById(R.id.btnCalculate)
         btnReset = findViewById(R.id.btnReset)
-        layoutResultCard = findViewById(R.id.layoutResultCard)
-        tvResult = findViewById(R.id.tvResult)
-        btnCopy = findViewById(R.id.btnCopy)
+
+        layoutReportSection = findViewById(R.id.layoutReportSection)
+        tvReportDate = findViewById(R.id.tvReportDate)
+        tvReportSubtitle = findViewById(R.id.tvReportSubtitle)
+        tvReportTagBadge = findViewById(R.id.tvReportTagBadge)
+
+        cardReportTest1 = findViewById(R.id.cardReportTest1)
+        tvReportT1Error = findViewById(R.id.tvReportT1Error)
+        tvReportT1OldCoef = findViewById(R.id.tvReportT1OldCoef)
+        tvReportT1Actual = findViewById(R.id.tvReportT1Actual)
+        tvReportT1Display = findViewById(R.id.tvReportT1Display)
+        tvReportT1Diff = findViewById(R.id.tvReportT1Diff)
+        tvReportT1FinalCoef = findViewById(R.id.tvReportT1FinalCoef)
+        tvReportT1Status = findViewById(R.id.tvReportT1Status)
+
+        cardReportTest2 = findViewById(R.id.cardReportTest2)
+        tvReportT2Error = findViewById(R.id.tvReportT2Error)
+        tvReportT2OldCoef = findViewById(R.id.tvReportT2OldCoef)
+        tvReportT2Actual = findViewById(R.id.tvReportT2Actual)
+        tvReportT2Display = findViewById(R.id.tvReportT2Display)
+        tvReportT2Diff = findViewById(R.id.tvReportT2Diff)
+        tvReportT2FinalCoef = findViewById(R.id.tvReportT2FinalCoef)
+        tvReportT2Status = findViewById(R.id.tvReportT2Status)
+
+        cardReportTest3 = findViewById(R.id.cardReportTest3)
+        tvReportT3Error = findViewById(R.id.tvReportT3Error)
+        tvReportT3OldCoef = findViewById(R.id.tvReportT3OldCoef)
+        tvReportT3Actual = findViewById(R.id.tvReportT3Actual)
+        tvReportT3Display = findViewById(R.id.tvReportT3Display)
+        tvReportT3Diff = findViewById(R.id.tvReportT3Diff)
+        tvReportT3FinalCoef = findViewById(R.id.tvReportT3FinalCoef)
+        tvReportT3Status = findViewById(R.id.tvReportT3Status)
+
+        cardReportSummary = findViewById(R.id.cardReportSummary)
+        tvSummaryTotalActual = findViewById(R.id.tvSummaryTotalActual)
+        tvSummaryTotalDisplay = findViewById(R.id.tvSummaryTotalDisplay)
+        tvSummaryTotalDiff = findViewById(R.id.tvSummaryTotalDiff)
+        tvSummaryCombinedCoef = findViewById(R.id.tvSummaryCombinedCoef)
+
+        tvFinalBannerTitle = findViewById(R.id.tvFinalBannerTitle)
+        tvFinalBannerCoef = findViewById(R.id.tvFinalBannerCoef)
+        tvFinalBannerPill = findViewById(R.id.tvFinalBannerPill)
+        btnCopyReport = findViewById(R.id.btnCopyReport)
+    }
+
+    private fun applyReportCardStyles() {
+        val radiusCard = dpToPx(12f)
+        val radiusPill = dpToPx(50f)
+
+        cardReportTest1.background = createRoundedBg(Color.parseColor("#FFFFFF"), radiusCard)
+        cardReportTest2.background = createRoundedBg(Color.parseColor("#FFFFFF"), radiusCard)
+        cardReportTest3.background = createRoundedBg(Color.parseColor("#FFFFFF"), radiusCard)
+        cardReportSummary.background = createRoundedBg(Color.parseColor("#F8FAFC"), radiusCard)
+        tvReportTagBadge.background = createRoundedBg(Color.parseColor("#0F1115"), radiusPill)
     }
 
     private fun setupListeners() {
         btnInfo.setOnClickListener {
-            showInfoDialog()
+            showBestPracticeDialog()
         }
 
         btnToggleTest2.setOnClickListener {
             if (layoutTest2.visibility == View.GONE) {
                 layoutTest2.visibility = View.VISIBLE
-                btnToggleTest2.text = "- HIDE TEST 2"
+                btnToggleTest2.text = "- Hapus Test 2"
+                btnToggleTest3.visibility = View.VISIBLE
+                prefillNextCoefIfPossible(etOldCoef1, etActual1, etDisplay1, etOldCoef2, true)
             } else {
                 layoutTest2.visibility = View.GONE
-                btnToggleTest2.text = "+ ADD TEST 2"
+                btnToggleTest2.text = "+ Add Test 2"
+                etOldCoef2.text.clear()
                 etActual2.text.clear()
                 etDisplay2.text.clear()
+                lastAutoOldCoef2 = null
+
+                layoutTest3.visibility = View.GONE
+                btnToggleTest3.visibility = View.GONE
+                btnToggleTest3.text = "+ Add Test 3"
+                etOldCoef3.text.clear()
+                etActual3.text.clear()
+                etDisplay3.text.clear()
+                lastAutoOldCoef3 = null
+            }
+        }
+
+        btnToggleTest3.setOnClickListener {
+            if (layoutTest3.visibility == View.GONE) {
+                layoutTest3.visibility = View.VISIBLE
+                btnToggleTest3.text = "- Hapus Test 3"
+                prefillNextCoefIfPossible(etOldCoef2, etActual2, etDisplay2, etOldCoef3, false)
+            } else {
+                layoutTest3.visibility = View.GONE
+                btnToggleTest3.text = "+ Add Test 3"
+                etOldCoef3.text.clear()
+                etActual3.text.clear()
+                etDisplay3.text.clear()
+                lastAutoOldCoef3 = null
             }
         }
 
         btnCalculate.setOnClickListener {
-            calculateCalibration()
+            calculateAndRenderReport()
         }
 
         btnReset.setOnClickListener {
             resetAll()
         }
 
-        btnCopy.setOnClickListener {
-            copyResultToClipboard()
+        btnCopyReport.setOnClickListener {
+            copyReportToClipboard()
         }
     }
 
-    private fun calculateCalibration() {
-        val tagId = etTagId.text.toString().trim()
+    private fun prefillNextCoefIfPossible(
+        prevOldEt: EditText,
+        prevActualEt: EditText,
+        prevDisplayEt: EditText,
+        targetOldEt: EditText,
+        isForTest2: Boolean
+    ) {
+        if (targetOldEt.text.toString().trim().isNotEmpty()) return
+        val tol = parseDouble(etTolerance.text.toString()) ?: 0.5
+        val prevOld = parseDouble(prevOldEt.text.toString()) ?: if (isForTest2) 1.0 else return
+        val prevActual = parseDouble(prevActualEt.text.toString()) ?: return
+        val prevDisplay = parseDouble(prevDisplayEt.text.toString()) ?: return
+        if (prevOld <= 0.0 || prevActual <= 0.0 || prevDisplay <= 0.0) return
 
-        val toleranceStr = etTolerance.text.toString().trim()
-        val tolerance = if (toleranceStr.isEmpty()) 0.5 else toleranceStr.toDoubleOrNull()
+        val diff = prevDisplay - prevActual
+        val errorPct = abs((diff / prevActual) * 100.0)
+        val finalCoef = if (errorPct < tol) {
+            roundCoef3(prevOld)
+        } else {
+            roundCoef3(prevOld * (prevActual / prevDisplay))
+        }
+        val formatted = formatCoef3(finalCoef)
+        targetOldEt.setText(formatted)
+        if (isForTest2) {
+            lastAutoOldCoef2 = formatted
+        } else {
+            lastAutoOldCoef3 = formatted
+        }
+    }
+
+    private fun calculateAndRenderReport() {
+        val tagId = etTagId.text.toString().trim()
+        val tolInput = etTolerance.text.toString().trim()
+        val tolerance = if (tolInput.isEmpty()) 0.5 else parseDouble(tolInput)
         if (tolerance == null || tolerance < 0.0) {
-            Toast.makeText(this, "Tolerance tidak valid", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Nilai Tolerance tidak valid", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val oldCoefStr = etOldCoef1.text.toString().trim()
-        val oldCoef1 = if (oldCoefStr.isEmpty()) 1.0 else oldCoefStr.toDoubleOrNull()
+        val oldCoef1Str = etOldCoef1.text.toString().trim()
+        val oldCoef1 = if (oldCoef1Str.isEmpty()) 1.0 else parseDouble(oldCoef1Str)
         if (oldCoef1 == null || oldCoef1 <= 0.0) {
             Toast.makeText(this, "Old Coef (K1) harus lebih besar dari 0", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val actual1 = etActual1.text.toString().trim().toDoubleOrNull()
-        val display1 = etDisplay1.text.toString().trim().toDoubleOrNull()
-
+        val actual1 = parseDouble(etActual1.text.toString())
+        val display1 = parseDouble(etDisplay1.text.toString())
         if (actual1 == null || actual1 <= 0.0 || display1 == null || display1 <= 0.0) {
-            Toast.makeText(this, "Isi Actual dan Display Test 1 dengan nilai > 0", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Isi Actual dan Display Test 1 (> 0)", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val diff1 = display1 - actual1
-        val errorPct1 = (diff1 / actual1) * 100.0
-        val newCoef1 = oldCoef1 * (actual1 / display1)
-        val isPass1 = abs(errorPct1) <= tolerance
+        val results = mutableListOf<TestResult>()
+        val result1 = computeTestResult(1, oldCoef1, actual1, display1, tolerance)
+        results.add(result1)
 
-        val isTest2Active = layoutTest2.visibility == View.VISIBLE
-        val actual2Str = etActual2.text.toString().trim()
-        val display2Str = etDisplay2.text.toString().trim()
-        val hasTest2Input = isTest2Active && (actual2Str.isNotEmpty() || display2Str.isNotEmpty())
+        val test2Visible = layoutTest2.visibility == View.VISIBLE
+        val actual2Raw = etActual2.text.toString().trim()
+        val display2Raw = etDisplay2.text.toString().trim()
+        val hasTest2Values = test2Visible && (actual2Raw.isNotEmpty() || display2Raw.isNotEmpty())
 
-        var actual2 = 0.0
-        var display2 = 0.0
-        var diff2 = 0.0
-        var errorPct2 = 0.0
-        var newCoef2 = 0.0
-        var isPass2 = false
+        val test3Visible = layoutTest3.visibility == View.VISIBLE
+        val actual3Raw = etActual3.text.toString().trim()
+        val display3Raw = etDisplay3.text.toString().trim()
+        val hasTest3Values = test3Visible && (actual3Raw.isNotEmpty() || display3Raw.isNotEmpty())
 
-        if (hasTest2Input) {
-            val parsedActual2 = actual2Str.toDoubleOrNull()
-            val parsedDisplay2 = display2Str.toDoubleOrNull()
-            if (parsedActual2 == null || parsedActual2 <= 0.0 || parsedDisplay2 == null || parsedDisplay2 <= 0.0) {
-                Toast.makeText(this, "Isi Actual 2 dan Display 2 dengan nilai > 0", Toast.LENGTH_SHORT).show()
+        if (hasTest3Values && !hasTest2Values) {
+            Toast.makeText(this, "Lengkapi Test 2 terlebih dahulu sebelum Test 3", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        var result2: TestResult? = null
+        if (hasTest2Values) {
+            val actual2 = parseDouble(actual2Raw)
+            val display2 = parseDouble(display2Raw)
+            if (actual2 == null || actual2 <= 0.0 || display2 == null || display2 <= 0.0) {
+                Toast.makeText(this, "Isi Actual dan Display Test 2 (> 0)", Toast.LENGTH_SHORT).show()
                 return
             }
-            actual2 = parsedActual2
-            display2 = parsedDisplay2
-            diff2 = display2 - actual2
-            errorPct2 = (diff2 / actual2) * 100.0
-            newCoef2 = newCoef1 * (actual2 / display2)
-            isPass2 = abs(errorPct2) <= tolerance
+
+            val oldCoef2Text = etOldCoef2.text.toString().trim()
+            val shouldAutoFill2 = oldCoef2Text.isEmpty() || oldCoef2Text == lastAutoOldCoef2
+            val oldCoef2 = if (shouldAutoFill2) {
+                val formatted = formatCoef3(result1.finalCoef)
+                etOldCoef2.setText(formatted)
+                lastAutoOldCoef2 = formatted
+                result1.finalCoef
+            } else {
+                val parsed = parseDouble(oldCoef2Text)
+                if (parsed == null || parsed <= 0.0) {
+                    Toast.makeText(this, "Old Coef (K2) harus lebih besar dari 0", Toast.LENGTH_SHORT).show()
+                    return
+                }
+                parsed
+            }
+
+            result2 = computeTestResult(2, oldCoef2, actual2, display2, tolerance)
+            results.add(result2)
+        } else if (test2Visible && etOldCoef2.text.toString().trim().isEmpty()) {
+            val formatted = formatCoef3(result1.finalCoef)
+            etOldCoef2.setText(formatted)
+            lastAutoOldCoef2 = formatted
         }
 
-        val resultBuilder = SpannableStringBuilder()
+        if (hasTest3Values && result2 != null) {
+            val actual3 = parseDouble(actual3Raw)
+            val display3 = parseDouble(display3Raw)
+            if (actual3 == null || actual3 <= 0.0 || display3 == null || display3 <= 0.0) {
+                Toast.makeText(this, "Isi Actual dan Display Test 3 (> 0)", Toast.LENGTH_SHORT).show()
+                return
+            }
 
-        if (tagId.isNotEmpty()) {
-            resultBuilder.append(String.format(Locale.US, "Tag ID    : %s\n", tagId))
+            val oldCoef3Text = etOldCoef3.text.toString().trim()
+            val shouldAutoFill3 = oldCoef3Text.isEmpty() || oldCoef3Text == lastAutoOldCoef3
+            val oldCoef3 = if (shouldAutoFill3) {
+                val formatted = formatCoef3(result2.finalCoef)
+                etOldCoef3.setText(formatted)
+                lastAutoOldCoef3 = formatted
+                result2.finalCoef
+            } else {
+                val parsed = parseDouble(oldCoef3Text)
+                if (parsed == null || parsed <= 0.0) {
+                    Toast.makeText(this, "Old Coef (K3) harus lebih besar dari 0", Toast.LENGTH_SHORT).show()
+                    return
+                }
+                parsed
+            }
+
+            val result3 = computeTestResult(3, oldCoef3, actual3, display3, tolerance)
+            results.add(result3)
+        } else if (test3Visible && result2 != null && etOldCoef3.text.toString().trim().isEmpty()) {
+            val formatted = formatCoef3(result2.finalCoef)
+            etOldCoef3.setText(formatted)
+            lastAutoOldCoef3 = formatted
         }
-        resultBuilder.append(String.format(Locale.US, "Tolerance : ±%.2f %%\n", tolerance))
-        resultBuilder.append("------------------------------\n")
-        resultBuilder.append("TEST 1\n")
-        resultBuilder.append(String.format(Locale.US, "Old Coef  : %.4f\n", oldCoef1))
-        resultBuilder.append(String.format(Locale.US, "Actual    : %.2f kg\n", actual1))
-        resultBuilder.append(String.format(Locale.US, "Display   : %.2f kg\n", display1))
-        resultBuilder.append(String.format(Locale.US, "Diff      : %+.2f kg\n", diff1))
-        resultBuilder.append(String.format(Locale.US, "Error     : %+.2f %%\n", errorPct1))
-        resultBuilder.append("Status    : ")
-        appendColoredStatus(resultBuilder, isPass1)
-        resultBuilder.append("\n")
-        resultBuilder.append(String.format(Locale.US, "New Coef  : %.4f", newCoef1))
 
-        if (hasTest2Input) {
-            resultBuilder.append("\n------------------------------\n")
-            resultBuilder.append("TEST 2 (VERIFICATION)\n")
-            resultBuilder.append(String.format(Locale.US, "Init Coef : %.4f\n", newCoef1))
-            resultBuilder.append(String.format(Locale.US, "Actual 2  : %.2f kg\n", actual2))
-            resultBuilder.append(String.format(Locale.US, "Display 2 : %.2f kg\n", display2))
-            resultBuilder.append(String.format(Locale.US, "Diff 2    : %+.2f kg\n", diff2))
-            resultBuilder.append(String.format(Locale.US, "Error 2   : %+.2f %%\n", errorPct2))
-            resultBuilder.append("Status    : ")
-            appendColoredStatus(resultBuilder, isPass2)
-            resultBuilder.append("\n")
-            resultBuilder.append(String.format(Locale.US, "New Coef 2: %.4f", newCoef2))
-        }
-
-        tvResult.text = resultBuilder
-        layoutResultCard.visibility = View.VISIBLE
+        renderReport(tagId, tolerance, results)
     }
 
-    private fun appendColoredStatus(builder: SpannableStringBuilder, isPass: Boolean) {
-        val statusText = if (isPass) "PASS" else "OUT OF TOLERANCE"
-        val statusColor = if (isPass) {
-            Color.parseColor("#34D399")
+    private fun computeTestResult(
+        testNumber: Int,
+        oldCoef: Double,
+        actual: Double,
+        display: Double,
+        tolerance: Double
+    ): TestResult {
+        val diff = display - actual
+        val errorPct = abs((diff / actual) * 100.0)
+        val accuracy = (100.0 - errorPct).coerceAtLeast(0.0)
+        val isHeld = errorPct < tolerance
+        val finalCoef = if (isHeld) {
+            roundCoef3(oldCoef)
         } else {
-            Color.parseColor("#F87171")
+            roundCoef3(oldCoef * (actual / display))
         }
-        val start = builder.length
-        builder.append(statusText)
-        val end = builder.length
-        builder.setSpan(
-            ForegroundColorSpan(statusColor),
-            start,
-            end,
-            Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+
+        val tolText = tolFormatter.format(tolerance)
+        val statusMessage = if (isHeld) {
+            "Error < $tolText% · Pertahankan Old Coef"
+        } else {
+            "Error ≥ $tolText% · Update ke New Coef"
+        }
+
+        return TestResult(
+            testNumber = testNumber,
+            oldCoef = oldCoef,
+            actual = actual,
+            display = display,
+            diff = diff,
+            errorPct = errorPct,
+            accuracy = accuracy,
+            finalCoef = finalCoef,
+            isHeld = isHeld,
+            statusMessage = statusMessage
         )
     }
 
-    private fun showInfoDialog() {
+    private fun renderReport(tagId: String, tolerance: Double, results: List<TestResult>) {
+        val todayStr = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
+        val tolText = tolFormatter.format(tolerance)
+
+        tvReportDate.text = todayStr
+        tvReportSubtitle.text = "Belt Scale · Tolerance ±$tolText%"
+        if (tagId.isEmpty()) {
+            tvReportTagBadge.text = "TAG: -"
+        } else {
+            tvReportTagBadge.text = "TAG: $tagId"
+        }
+
+        bindTestCard(
+            results.getOrNull(0),
+            cardReportTest1,
+            tvReportT1Error,
+            tvReportT1OldCoef,
+            tvReportT1Actual,
+            tvReportT1Display,
+            tvReportT1Diff,
+            tvReportT1FinalCoef,
+            tvReportT1Status
+        )
+        bindTestCard(
+            results.getOrNull(1),
+            cardReportTest2,
+            tvReportT2Error,
+            tvReportT2OldCoef,
+            tvReportT2Actual,
+            tvReportT2Display,
+            tvReportT2Diff,
+            tvReportT2FinalCoef,
+            tvReportT2Status
+        )
+        bindTestCard(
+            results.getOrNull(2),
+            cardReportTest3,
+            tvReportT3Error,
+            tvReportT3OldCoef,
+            tvReportT3Actual,
+            tvReportT3Display,
+            tvReportT3Diff,
+            tvReportT3FinalCoef,
+            tvReportT3Status
+        )
+
+        var totalActual = 0.0
+        var totalDisplay = 0.0
+        var totalDiff = 0.0
+        var combinedCoef = 1.0
+
+        if (results.size > 1) {
+            totalActual = results.sumOf { it.actual }
+            totalDisplay = results.sumOf { it.display }
+            totalDiff = totalDisplay - totalActual
+            combinedCoef = roundCoef3(results.first().oldCoef * (totalActual / totalDisplay))
+
+            tvSummaryTotalActual.text = "${formatWeight(totalActual)} kg"
+            tvSummaryTotalDisplay.text = "${formatWeight(totalDisplay)} kg"
+            tvSummaryTotalDiff.text = formatDiffText(totalDiff)
+            tvSummaryCombinedCoef.text = formatCoef3(combinedCoef)
+            cardReportSummary.visibility = View.VISIBLE
+        } else {
+            cardReportSummary.visibility = View.GONE
+        }
+
+        val lastResult = results.last()
+        tvFinalBannerTitle.text = "FINAL COEF (TEST ${lastResult.testNumber})"
+        tvFinalBannerCoef.text = formatCoef3(lastResult.finalCoef)
+
+        val accText = "${pctFormatter.format(lastResult.accuracy)}%"
+        tvFinalBannerPill.text = "${lastResult.statusMessage} · Accuracy $accText"
+
+        val pillRadius = dpToPx(50f)
+        if (lastResult.isHeld) {
+            tvFinalBannerPill.background = createRoundedBg(Color.parseColor("#064E3B"), pillRadius)
+            tvFinalBannerPill.setTextColor(Color.parseColor("#34D399"))
+        } else {
+            tvFinalBannerPill.background = createRoundedBg(Color.parseColor("#3B2F0B"), pillRadius)
+            tvFinalBannerPill.setTextColor(Color.parseColor("#FBBF24"))
+        }
+
+        lastReportText = buildShareableReportText(
+            dateStr = todayStr,
+            tagId = tagId,
+            tolText = tolText,
+            results = results,
+            totalActual = totalActual,
+            totalDisplay = totalDisplay,
+            totalDiff = totalDiff,
+            combinedCoef = combinedCoef
+        )
+
+        layoutReportSection.visibility = View.VISIBLE
+        layoutReportSection.post {
+            scrollView.smoothScrollTo(0, layoutReportSection.top)
+        }
+    }
+
+    private fun bindTestCard(
+        result: TestResult?,
+        card: LinearLayout,
+        tvError: TextView,
+        tvOldCoef: TextView,
+        tvActual: TextView,
+        tvDisplay: TextView,
+        tvDiff: TextView,
+        tvFinalCoef: TextView,
+        tvStatus: TextView
+    ) {
+        if (result == null) {
+            card.visibility = View.GONE
+            return
+        }
+
+        card.visibility = View.VISIBLE
+        tvError.text = "Error ${pctFormatter.format(result.errorPct)}%"
+
+        val pillRadius = dpToPx(50f)
+        if (result.isHeld) {
+            tvError.background = createRoundedBg(Color.parseColor("#D1FAE5"), pillRadius)
+            tvError.setTextColor(Color.parseColor("#065F46"))
+        } else {
+            tvError.background = createRoundedBg(Color.parseColor("#FEF3C7"), pillRadius)
+            tvError.setTextColor(Color.parseColor("#92400E"))
+        }
+
+        tvOldCoef.text = formatCoef3(result.oldCoef)
+        tvActual.text = "${formatWeight(result.actual)} kg"
+        tvDisplay.text = "${formatWeight(result.display)} kg"
+        tvDiff.text = "Diff: ${formatDiffText(result.diff)}"
+        tvFinalCoef.text = "Final: ${formatCoef3(result.finalCoef)}"
+        tvStatus.text = result.statusMessage
+    }
+
+    private fun buildShareableReportText(
+        dateStr: String,
+        tagId: String,
+        tolText: String,
+        results: List<TestResult>,
+        totalActual: Double,
+        totalDisplay: Double,
+        totalDiff: Double,
+        combinedCoef: Double
+    ): String {
+        val sb = StringBuilder()
+        sb.append("SPAN COEFFICIENT REPORT\n")
+        sb.append("Belt Scale · Tolerance ±").append(tolText).append("%\n")
+        sb.append("Tanggal : ").append(dateStr).append("\n")
+        if (tagId.isNotEmpty()) {
+            sb.append("Tag ID  : ").append(tagId).append("\n")
+        }
+        sb.append("================================\n")
+
+        for (res in results) {
+            sb.append("Test ").append(res.testNumber)
+                .append(" | Error ").append(pctFormatter.format(res.errorPct)).append("%\n")
+            sb.append("Old Coef   : ").append(formatCoef3(res.oldCoef)).append("\n")
+            sb.append("Actual     : ").append(formatWeight(res.actual)).append(" kg\n")
+            sb.append("Display    : ").append(formatWeight(res.display)).append(" kg\n")
+            sb.append("Diff       : ").append(formatDiffText(res.diff)).append("\n")
+            sb.append("Final Coef : ").append(formatCoef3(res.finalCoef)).append("\n")
+            sb.append("Status     : ").append(res.statusMessage).append("\n")
+            sb.append("--------------------------------\n")
+        }
+
+        if (results.size > 1) {
+            sb.append("SUMMARY GABUNGAN\n")
+            sb.append("Total Actual  : ").append(formatWeight(totalActual)).append(" kg\n")
+            sb.append("Total Display : ").append(formatWeight(totalDisplay)).append(" kg\n")
+            sb.append("Total Diff    : ").append(formatDiffText(totalDiff)).append("\n")
+            sb.append("Combined Coef : ").append(formatCoef3(combinedCoef)).append("\n")
+            sb.append("--------------------------------\n")
+        }
+
+        val last = results.last()
+        sb.append("FINAL COEF (TEST ").append(last.testNumber).append(") : ")
+            .append(formatCoef3(last.finalCoef)).append("\n")
+        sb.append(last.statusMessage)
+            .append(" · Accuracy ").append(pctFormatter.format(last.accuracy)).append("%")
+
+        return sb.toString()
+    }
+
+    private fun showBestPracticeDialog() {
         val message = """
-            Rumus Kalibrasi Belt Scale (Span Correction):
+            1. Zero Calibration Terlebih Dahulu
+               Pastikan Belt Scale telah di-Zero Test (conveyor berjalan kosong selama beberapa putaran belt penuh) sebelum melakukan Span Test.
 
-            1. Selisih (Diff):
-               Diff = Display - Actual
+            2. Beban Uji yang Representatif
+               Gunakan test material (material test) atau test chain dengan laju alir stabil di rentang 50%–80% kapasitas operasional belt.
 
-            2. Persentase Error:
-               Error (%) = (Diff ÷ Actual) × 100
+            3. Aturan Smart Tolerance Hold
+               • Jika Error < Tolerance (±%): Pertahankan Old Coef untuk mencegah over-adjustment akibat fluktuasi mekanis/angin.
+               • Jika Error ≥ Tolerance (±%): Update span ke New Coef = Old Coef × (Actual ÷ Display).
 
-            3. Koefisien Baru (Span Factor):
-               New Coef = Old Coef × (Actual ÷ Display)
+            4. Verifikasi Multi-Test (Test 2 & Test 3)
+               Setelah mengganti koefisien di integrator, ulangi pengujian (Test 2 / Test 3) menggunakan Final Coef sebelumnya sebagai Old Coef hingga error berada di bawah batas toleransi.
 
-            4. Evaluasi Toleransi:
-               • PASS jika |Error| ≤ Tolerance (±%)
-               • OUT OF TOLERANCE jika |Error| > Tolerance
-
-            5. Verifikasi Test 2:
-               Jika Test 2 diaktifkan, New Coef dari Test 1 digunakan sebagai koefisien awal (Init Coef) untuk Test 2.
+            5. Summary Gabungan
+               Combined Coef berguna untuk mengevaluasi konsistensi rata-rata span dari seluruh material yang ditimbang.
         """.trimIndent()
 
         AlertDialog.Builder(this)
-            .setTitle("Rumus Kalibrasi Belt Scale")
+            .setTitle("Best Practice Lapangan")
             .setMessage(message)
-            .setPositiveButton("TUTUP", null)
+            .setPositiveButton("MENGERTI", null)
             .show()
     }
 
-    private fun copyResultToClipboard() {
-        val resultText = tvResult.text.toString()
-        if (resultText.isEmpty()) {
-            Toast.makeText(this, "Belum ada hasil untuk disalin", Toast.LENGTH_SHORT).show()
+    private fun copyReportToClipboard() {
+        if (lastReportText.isEmpty()) {
+            Toast.makeText(this, "Belum ada laporan untuk disalin", Toast.LENGTH_SHORT).show()
             return
         }
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        val clip = ClipData.newPlainText("BeltScaleResult", resultText)
+        val clip = ClipData.newPlainText("SpanCoefficientReport", lastReportText)
         clipboard.setPrimaryClip(clip)
-        Toast.makeText(this, "Hasil berhasil disalin ke Clipboard", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Report berhasil disalin ke Clipboard", Toast.LENGTH_SHORT).show()
     }
 
     private fun resetAll() {
@@ -252,13 +670,61 @@ class MainActivity : AppCompatActivity() {
         etOldCoef1.text.clear()
         etActual1.text.clear()
         etDisplay1.text.clear()
+
+        etOldCoef2.text.clear()
         etActual2.text.clear()
         etDisplay2.text.clear()
-
         layoutTest2.visibility = View.GONE
-        btnToggleTest2.text = "+ ADD TEST 2"
+        btnToggleTest2.text = "+ Add Test 2"
+        lastAutoOldCoef2 = null
 
-        tvResult.text = ""
-        layoutResultCard.visibility = View.GONE
+        etOldCoef3.text.clear()
+        etActual3.text.clear()
+        etDisplay3.text.clear()
+        layoutTest3.visibility = View.GONE
+        btnToggleTest3.visibility = View.GONE
+        btnToggleTest3.text = "+ Add Test 3"
+        lastAutoOldCoef3 = null
+
+        layoutReportSection.visibility = View.GONE
+        lastReportText = ""
+    }
+
+    private fun parseDouble(raw: String): Double? {
+        val cleaned = raw.trim().replace(',', '.')
+        if (cleaned.isEmpty()) return null
+        return cleaned.toDoubleOrNull()
+    }
+
+    private fun roundCoef3(value: Double): Double {
+        return (value * 1000.0).roundToLong() / 1000.0
+    }
+
+    private fun formatCoef3(value: Double): String {
+        return String.format(Locale.US, "%.3f", roundCoef3(value))
+    }
+
+    private fun formatWeight(value: Double): String {
+        return weightFormatter.format(value)
+    }
+
+    private fun formatDiffText(diff: Double): String {
+        return when {
+            abs(diff) < 1e-6 -> "0 kg (Pas)"
+            diff < 0 -> "-${formatWeight(abs(diff))} kg (Kurang)"
+            else -> "+${formatWeight(diff)} kg (Lebih)"
+        }
+    }
+
+    private fun createRoundedBg(color: Int, radiusPx: Float): GradientDrawable {
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            setColor(color)
+            cornerRadius = radiusPx
+        }
+    }
+
+    private fun dpToPx(dp: Float): Float {
+        return dp * resources.displayMetrics.density
     }
 }
