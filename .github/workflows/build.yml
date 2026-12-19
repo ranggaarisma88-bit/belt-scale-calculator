@@ -16,7 +16,14 @@ jobs:
       - name: Fix XML Namespace
         run: |
           python3 -c '
-          for path in ["app/src/main/AndroidManifest.xml", "app/src/main/res/layout/activity_main.xml"]:
+          files = [
+              "app/src/main/AndroidManifest.xml",
+              "app/src/main/res/layout/activity_main.xml",
+              "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+              "app/src/main/res/drawable/ic_launcher_bg.xml",
+              "app/src/main/res/drawable/ic_launcher_fg.xml"
+          ]
+          for path in files:
               with open(path, "r") as f:
                   s = f.read()
               s = s.replace("xmlns:android=\"http://android.com\"", "xmlns:android=\"http://" + "schemas." + "android.com" + "/apk/res/android\"")
