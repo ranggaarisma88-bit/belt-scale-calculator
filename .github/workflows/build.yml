@@ -13,24 +13,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Fix XML Namespace
+      - name: Fix All XML Namespaces
         run: |
-          python3 -c '
-          files = [
-              "app/src/main/AndroidManifest.xml",
-              "app/src/main/res/layout/activity_main.xml",
-              "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
-              "app/src/main/res/drawable/ic_launcher_bg.xml",
-              "app/src/main/res/drawable/ic_launcher_fg.xml"
-          ]
-          for path in files:
-              with open(path, "r") as f:
-                  s = f.read()
-              s = s.replace("xmlns:android=\"http://android.com\"", "xmlns:android=\"http://" + "schemas." + "android.com" + "/apk/res/android\"")
-              s = s.replace("xmlns:app=\"http://android.com\"", "xmlns:app=\"http://" + "schemas." + "android.com" + "/apk/res-auto\"")
-              with open(path, "w") as f:
-                  f.write(s)
-          '
+          find app/src/main -name "*.xml" -exec sed -i 's|xmlns:android="http://android.com"|xmlns:android="http://schemas.'\''https://android.com'\''|g; s|xmlns:app="http://android.com"|xmlns:app="http://schemas.'\''https://android.com'\''|g' {} +
+          find app/src/main -name "*.xml" -exec sed -i "s/'//g" {} +
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
