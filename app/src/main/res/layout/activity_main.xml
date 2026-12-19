@@ -1,138 +1,240 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://android.com"
+    xmlns:app="http://android.com"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="16dp">
+    android:background="#F0F4F8"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="16dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Coefficient Calculator"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
+        <!-- Header Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            android:text="Belt Scale · Span Correction"
-            android:textColor="#666666" />
-
-        <EditText
-            android:id="@+id/etTagId"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Tag ID (Optional)" />
-
-        <EditText
-            android:id="@+id/etTolerance"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Tolerance (±%)"
-            android:inputType="numberDecimal"
-            android:text="0.5" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Test 1 (Init = 1.000)"
-            android:textStyle="bold" />
-
-        <EditText
-            android:id="@+id/etOldCoef1"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Old Coef (K1) - Default 1.0"
-            android:inputType="numberDecimal" />
-
-        <EditText
-            android:id="@+id/etActual1"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Actual (kg)"
-            android:inputType="numberDecimal" />
-
-        <EditText
-            android:id="@+id/etDisplay1"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Display (kg)"
-            android:inputType="numberDecimal" />
-
-        <Button
-            android:id="@+id/btnToggleTest2"
-            style="?android:attr/borderlessButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="+ Add Test 2"
-            android:textColor="#1976D2" />
-
-        <LinearLayout
-            android:id="@+id/layoutTest2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:background="#0F172A"
             android:orientation="vertical"
-            android:visibility="gone">
+            android:padding="20dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Test 2"
+                android:text="BELT SCALE CALIBRATION"
+                android:textColor="#38BDF8"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
-            <EditText
-                android:id="@+id/etActual2"
-                android:layout_width="match_parent"
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:hint="Actual 2 (kg)"
-                android:inputType="numberDecimal" />
+                android:layout_marginTop="4dp"
+                android:text="Span Coefficient Calculator"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+                android:textStyle="bold" />
 
-            <EditText
-                android:id="@+id/etDisplay2"
-                android:layout_width="match_parent"
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:hint="Display 2 (kg)"
-                android:inputType="numberDecimal" />
+                android:layout_marginTop="2dp"
+                android:text="Field Instrumentation &amp; Weighing Tool"
+                android:textColor="#94A3B8"
+                android:textSize="13sp" />
         </LinearLayout>
 
+        <!-- Card Identitas & Toleransi -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:text="PARAMETER UMUM"
+                    android:textColor="#475569"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etTagId"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginBottom="10dp"
+                    android:background="#F8FAFC"
+                    android:hint="Tag ID (Contoh: BC-101)"
+                    android:paddingHorizontal="12dp"
+                    android:textColor="#0F172A"
+                    android:textSize="15sp" />
+
+                <EditText
+                    android:id="@+id/etTolerance"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="#F8FAFC"
+                    android:hint="Tolerance (±%)"
+                    android:inputType="numberDecimal"
+                    android:paddingHorizontal="12dp"
+                    android:text="0.5"
+                    android:textColor="#0F172A"
+                    android:textSize="15sp" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- Card Test 1 -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:text="TEST 1 (INITIAL SPAN)"
+                    android:textColor="#0284C7"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etOldCoef1"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginBottom="10dp"
+                    android:background="#F8FAFC"
+                    android:hint="Old Coef (K1) · Default 1.000"
+                    android:inputType="numberDecimal"
+                    android:paddingHorizontal="12dp"
+                    android:textColor="#0F172A"
+                    android:textSize="15sp" />
+
+                <EditText
+                    android:id="@+id/etActual1"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginBottom="10dp"
+                    android:background="#F8FAFC"
+                    android:hint="Actual Weight (kg)"
+                    android:inputType="numberDecimal"
+                    android:paddingHorizontal="12dp"
+                    android:textColor="#0F172A"
+                    android:textSize="15sp" />
+
+                <EditText
+                    android:id="@+id/etDisplay1"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="#F8FAFC"
+                    android:hint="Integrator Display (kg)"
+                    android:inputType="numberDecimal"
+                    android:paddingHorizontal="12dp"
+                    android:textColor="#0F172A"
+                    android:textSize="15sp" />
+
+                <Button
+                    android:id="@+id/btnToggleTest2"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="+ Tambah Test 2 (Verifikasi)"
+                    android:textAllCaps="false"
+                    android:textColor="#0284C7"
+                    android:textStyle="bold" />
+
+                <!-- Container Test 2 -->
+                <LinearLayout
+                    android:id="@+id/layoutTest2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginBottom="12dp"
+                        android:background="#E2E8F0" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:text="TEST 2 (VERIFICATION)"
+                        android:textColor="#0284C7"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/etActual2"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginBottom="10dp"
+                        android:background="#F8FAFC"
+                        android:hint="Actual 2 (kg)"
+                        android:inputType="numberDecimal"
+                        android:paddingHorizontal="12dp"
+                        android:textColor="#0F172A"
+                        android:textSize="15sp" />
+
+                    <EditText
+                        android:id="@+id/etDisplay2"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:background="#F8FAFC"
+                        android:hint="Display 2 (kg)"
+                        android:inputType="numberDecimal"
+                        android:paddingHorizontal="12dp"
+                        android:textColor="#0F172A"
+                        android:textSize="15sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- Tombol Aksi -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginBottom="16dp"
             android:orientation="horizontal">
 
             <Button
                 android:id="@+id/btnCalculate"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="52dp"
                 android:layout_marginEnd="8dp"
-                android:layout_weight="1"
-                android:text="Calculate" />
+                android:layout_weight="2"
+                android:backgroundTint="#0284C7"
+                android:text="CALCULATE"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold" />
 
             <Button
                 android:id="@+id/btnReset"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Reset" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvResult"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:background="#F5F5F5"
-            android:padding="12dp"
-            android:text="Hasil akan muncul di sini..."
-            android:textSize="15sp" />
-
-    </LinearLayout>
-</ScrollView>
+                android:layout_height="52dp"
