@@ -1,5 +1,9 @@
 package com.example.beltscalecalculator
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -16,6 +20,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        supportActionBar?.hide()
         setContentView(R.layout.activity_main)
 
         val etTagId = findViewById<EditText>(R.id.etTagId)
@@ -32,15 +37,16 @@ class MainActivity : AppCompatActivity() {
         val btnCalculate = findViewById<Button>(R.id.btnCalculate)
         val btnReset = findViewById<Button>(R.id.btnReset)
         val tvResult = findViewById<TextView>(R.id.tvResult)
+        val btnCopy = findViewById<Button>(R.id.btnCopy)
 
         btnToggleTest2.setOnClickListener {
             isTest2Visible = !isTest2Visible
             if (isTest2Visible) {
                 layoutTest2.visibility = View.VISIBLE
-                btnToggleTest2.text = "- Remove Test 2"
+                btnToggleTest2.text = "- Hapus Test 2"
             } else {
                 layoutTest2.visibility = View.GONE
-                btnToggleTest2.text = "+ Add Test 2"
+                btnToggleTest2.text = "+ Tambah Test 2"
                 etActual2.text.clear()
                 etDisplay2.text.clear()
             }
@@ -61,15 +67,20 @@ class MainActivity : AppCompatActivity() {
             val diff1 = display1 - actual1
             val errorPct1 = (diff1 / actual1) * 100.0
             val newCoef1 = oldCoef * (actual1 / display1)
-            val status1 = if (abs(errorPct1) <= tolerance) "PASS (In Tolerance)" else "OUT OF TOLERANCE"
+            val isPass1 = abs(errorPct1) <= tolerance
+            val status1 = if (isPass1) "PASS" else "OUT OF TOLERANCE"
 
             val sb = StringBuilder()
-            sb.append("Tag ID: $tagId\n")
-            sb.append("Tolerance: ±$tolerance%\n\n")
-            sb.append("--- TEST 1 ---\n")
-            sb.append("Diff: %.2f kg\n".format(diff1))
-            sb.append("Error: %.3f%% [%s]\n".format(errorPct1, status1))
-            sb.append("New Coef: %.5f\n".format(newCoef1))
+            sb.append("Tag ID    : $tagId\n")
+            sb.append("Tolerance : ±$tolerance%\n")
+            sb.append("========================\n")
+            sb.append("[TEST 1]\n")
+            sb.append("Diff      : %+.2f kg\n".format(diff1))
+            sb.append("Error     : %+.3f%%\n".format(errorPct1))
+            sb.append("Status    : $status1\n")
+            sb.append("New Coef  : %.5f\n".format(newCoef1))
+
+            var finalPass = isPass1
 
             if (isTest2Visible) {
                 val actual2 = etActual2.text.toString().toDoubleOrNull()
@@ -79,16 +90,29 @@ class MainActivity : AppCompatActivity() {
                     val diff2 = display2 - actual2
                     val errorPct2 = (diff2 / actual2) * 100.0
                     val newCoef2 = newCoef1 * (actual2 / display2)
-                    val status2 = if (abs(errorPct2) <= tolerance) "PASS (In Tolerance)" else "OUT OF TOLERANCE"
+                    val isPass2 = abs(errorPct2) <= tolerance
+                    val status2 = if (isPass2) "PASS" else "OUT OF TOLERANCE"
+                    finalPass = isPass2
 
-                    sb.append("\n--- TEST 2 (Verifikasi) ---\n")
-                    sb.append("Diff: %.2f kg\n".format(diff2))
-                    sb.append("Error: %.3f%% [%s]\n".format(errorPct2, status2))
-                    sb.append("Adjusted Coef: %.5f\n".format(newCoef2))
+                    sb.append("------------------------\n")
+                    sb.append("[TEST 2 - VERIFIKASI]\n")
+                    sb.append("Diff      : %+.2f kg\n".format(diff2))
+                    sb.append("Error     : %+.3f%%\n".format(errorPct2))
+                    sb.append("Status    : $status2\n")
+                    sb.append("Adj. Coef : %.5f\n".format(newCoef2))
                 }
             }
 
             tvResult.text = sb.toString()
+            tvResult.setTextColor(if (finalPass) Color.parseColor("#065F46") else Color.parseColor("#991B1B"))
+            btnCopy.visibility = View.VISIBLE
+        }
+
+        btnCopy.setOnClickListener {
+            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            val clip = ClipData.newPlainText("Belt Scale Result", tvResult.text.toString())
+            clipboard.setPrimaryClip(clip)
+            Toast.makeText(this, "Hasil kalibrasi disalin!", Toast.LENGTH_SHORT).show()
         }
 
         btnReset.setOnClickListener {
@@ -100,6 +124,8 @@ class MainActivity : AppCompatActivity() {
             etActual2.text.clear()
             etDisplay2.text.clear()
             tvResult.text = "Hasil akan muncul di sini..."
+            tvResult.setTextColor(Color.parseColor("#0F172A"))
+            btnCopy.visibility = View.GONE
         }
     }
 }
