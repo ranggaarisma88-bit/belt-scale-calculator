@@ -3,7 +3,7 @@
     android:id="@+id/scrollView"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0D0E12"
+    android:background="#000000"
     android:fillViewport="true">
 
     <LinearLayout
@@ -604,7 +604,7 @@
                 android:letterSpacing="0.08"
                 android:text="CALCULATE"
                 android:textAllCaps="true"
-                android:textColor="#0D0E12"
+                android:textColor="#000000"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
@@ -637,7 +637,7 @@
                 android:id="@+id/layoutReportCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="#0D0E12"
+                android:background="#000000"
                 android:orientation="vertical"
                 android:padding="8dp">
 
