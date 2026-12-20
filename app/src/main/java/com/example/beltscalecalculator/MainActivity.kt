@@ -1,29 +1,38 @@
 package com.example.beltscalecalculator
 
+import android.app.DatePickerDialog
+import android.app.Dialog
 import android.content.ContentValues
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.view.Window
+import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.AppCompatButton
 import java.io.File
 import java.io.FileOutputStream
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
@@ -48,6 +57,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnInfo: Button
     private lateinit var etTagId: EditText
     private lateinit var etTolerance: EditText
+    private lateinit var etDate: EditText
+    private lateinit var btnPickDate: ImageButton
 
     private lateinit var etOldCoef1: EditText
     private lateinit var etActual1: EditText
@@ -132,6 +143,7 @@ class MainActivity : AppCompatActivity() {
 
         initViews()
         applyReportCardStyles()
+        setTodayDate()
         setupListeners()
     }
 
@@ -140,6 +152,9 @@ class MainActivity : AppCompatActivity() {
         btnInfo = findViewById(R.id.btnInfo)
         etTagId = findViewById(R.id.etTagId)
         etTolerance = findViewById(R.id.etTolerance)
+        etDate = findViewById(R.id.etDate)
+        btnPickDate = findViewById(R.id.btnPickDate)
+        btnPickDate.setColorFilter(Color.parseColor("#E5E7EB"))
 
         etOldCoef1 = findViewById(R.id.etOldCoef1)
         etActual1 = findViewById(R.id.etActual1)
@@ -216,9 +231,18 @@ class MainActivity : AppCompatActivity() {
         tvReportTagBadge.background = createRoundedBg(Color.parseColor("#0F1115"), radiusPill)
     }
 
+    private fun setTodayDate() {
+        val todayStr = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
+        etDate.setText(todayStr)
+    }
+
     private fun setupListeners() {
         btnInfo.setOnClickListener {
             showBestPracticeDialog()
+        }
+
+        btnPickDate.setOnClickListener {
+            showDarkDatePicker()
         }
 
         btnToggleTest2.setOnClickListener {
@@ -271,6 +295,46 @@ class MainActivity : AppCompatActivity() {
         btnDownloadReport.setOnClickListener {
             downloadReportAsPng()
         }
+    }
+
+    private fun showDarkDatePicker() {
+        val calendar = Calendar.getInstance()
+        val typedDate = etDate.text.toString().trim()
+        if (typedDate.isNotEmpty()) {
+            try {
+                val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+                sdf.isLenient = false
+                val parsedDate = sdf.parse(typedDate)
+                if (parsedDate != null) {
+                    calendar.time = parsedDate
+                }
+            } catch (_: Exception) {
+            }
+        }
+
+        val year = calendar.get(Calendar.YEAR)
+        val month = calendar.get(Calendar.MONTH)
+        val day = calendar.get(Calendar.DAY_OF_MONTH)
+
+        val datePickerDialog = DatePickerDialog(
+            this,
+            android.R.style.Theme_Material_Dialog_Alert,
+            { _, selectedYear, selectedMonth, selectedDay ->
+                val formattedDate = String.format(
+                    Locale.getDefault(),
+                    "%02d/%02d/%04d",
+                    selectedDay,
+                    selectedMonth + 1,
+                    selectedYear
+                )
+                etDate.setText(formattedDate)
+                etDate.setSelection(formattedDate.length)
+            },
+            year,
+            month,
+            day
+        )
+        datePickerDialog.show()
     }
 
     private fun prefillNextCoefIfPossible(
@@ -452,10 +516,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderReport(tagId: String, tolerance: Double, results: List<TestResult>) {
-        val todayStr = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
+        val typedDate = etDate.text.toString().trim()
+        val reportDateStr = if (typedDate.isEmpty()) {
+            val fallback = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
+            etDate.setText(fallback)
+            fallback
+        } else {
+            typedDate
+        }
         val tolText = tolFormatter.format(tolerance)
 
-        tvReportDate.text = todayStr
+        tvReportDate.text = reportDateStr
         tvReportSubtitle.text = "Belt Scale · Tolerance ±$tolText%"
         if (tagId.isEmpty()) {
             tvReportTagBadge.text = "TAG: -"
@@ -585,8 +656,15 @@ class MainActivity : AppCompatActivity() {
         } else {
             rawTag.replace(Regex("[^A-Za-z0-9_-]"), "_")
         }
-        val dateForFile = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(Date())
-        val fileName = "SpanReport_${safeTag}_${dateForFile}.png"
+
+        val rawDate = etDate.text.toString().trim()
+        val safeDate = if (rawDate.isEmpty()) {
+            SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(Date())
+        } else {
+            rawDate.replace('/', '-').replace(Regex("[^A-Za-z0-9_-]"), "_")
+        }
+
+        val fileName = "SpanReport_${safeTag}_${safeDate}.png"
 
         val bitmap = captureHighResBitmap(layoutReportCard, scaleFactor = 2f)
         try {
@@ -659,72 +737,200 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showBestPracticeDialog() {
-        val message = """
-            1. Zero Calibration Terlebih Dahulu
-               Pastikan Belt Scale telah di-Zero Test (conveyor berjalan kosong selama beberapa putaran belt penuh) sebelum melakukan Span Test.
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.setCancelable(true)
 
-            2. Beban Uji yang Representatif
-               Gunakan test material (material test) atau test chain dengan laju alir stabil di rentang 50%–80% kapasitas operasional belt.
+        val cardBg = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            setColor(Color.parseColor("#1A1D24"))
+            cornerRadius = dpToPx(16f)
+            setStroke(dpToPx(1f).toInt(), Color.parseColor("#2B303C"))
+        }
 
-            3. Aturan Smart Tolerance Hold
-               • Jika Error < Tolerance (±%): Pertahankan Old Coef untuk mencegah over-adjustment akibat fluktuasi mekanis/angin.
-               • Jika Error ≥ Tolerance (±%): Update span ke New Coef = Old Coef × (Actual ÷ Display).
+        val rootCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = cardBg
+            val pad = dpToPx(20f).toInt()
+            setPadding(pad, pad, pad, pad)
+        }
 
-            4. Verifikasi Multi-Test (Test 2 & Test 3)
-               Setelah mengganti koefisien di integrator, ulangi pengujian (Test 2 / Test 3) menggunakan Final Coef sebelumnya sebagai Old Coef hingga error berada di bawah batas toleransi.
+        val headerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                bottomMargin = dpToPx(14f).toInt()
+            }
+        }
 
-            5. Summary Gabungan
-               Combined Coef berguna untuk mengevaluasi konsistensi rata-rata span dari seluruh material yang ditimbang.
-        """.trimIndent()
+        val iconCircleBg = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(Color.parseColor("#E2D9C8"))
+        }
 
-        val padH = dpToPx(22f).toInt()
-        val padTop = dpToPx(20f).toInt()
-        val padBottom = dpToPx(10f).toInt()
+        val iconSize = dpToPx(26f).toInt()
+        val iconView = TextView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(iconSize, iconSize)
+            background = iconCircleBg
+            gravity = Gravity.CENTER
+            text = "i"
+            setTextColor(Color.parseColor("#111318"))
+            textSize = 14f
+            typeface = Typeface.create("serif", Typeface.BOLD_ITALIC)
+        }
 
         val titleView = TextView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                1f
+            ).apply {
+                marginStart = dpToPx(12f).toInt()
+            }
             text = "Best Practice Lapangan"
             setTextColor(Color.parseColor("#F8FAFC"))
-            textSize = 18f
+            textSize = 17f
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-            setPadding(padH, padTop, padH, dpToPx(8f).toInt())
         }
 
-        val messageView = TextView(this).apply {
-            text = message
-            setTextColor(Color.parseColor("#CBD5E1"))
-            textSize = 13f
-            setLineSpacing(dpToPx(3f), 1.0f)
-            setPadding(padH, dpToPx(4f).toInt(), padH, padBottom)
+        headerRow.addView(iconView)
+        headerRow.addView(titleView)
+        rootCard.addView(headerRow)
+
+        rootCard.addView(createDialogDivider(marginTopDp = 0f, marginBottomDp = 14f))
+
+        val contentScroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            isVerticalScrollBarEnabled = false
         }
 
-        val scrollContainer = ScrollView(this).apply {
-            addView(messageView)
+        val sectionsContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
         }
 
-        val dialogBg = GradientDrawable().apply {
+        sectionsContainer.addView(
+            createPracticeSection(
+                title = "Error < 0,5%",
+                description = "Jangan diubah. Akurasi masuk target toleransi (±0,5%), biarkan sistem stabil."
+            )
+        )
+        sectionsContainer.addView(createDialogDivider(marginTopDp = 12f, marginBottomDp = 12f))
+
+        sectionsContainer.addView(
+            createPracticeSection(
+                title = "Error 0,5% – 1,5%",
+                description = "Update ke New Coef, lalu wajib verifikasi dengan pengetesan berikutnya."
+            )
+        )
+        sectionsContainer.addView(createDialogDivider(marginTopDp = 12f, marginBottomDp = 12f))
+
+        sectionsContainer.addView(
+            createPracticeSection(
+                title = "Error > 1,5%",
+                description = "Langsung ubah koefisien di indikator, lalu lakukan pengetesan ulang."
+            )
+        )
+
+        contentScroll.addView(sectionsContainer)
+        rootCard.addView(contentScroll)
+
+        val btnBg = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            setColor(Color.parseColor("#121419"))
-            cornerRadius = dpToPx(16f)
-            setStroke(dpToPx(1f).toInt(), Color.parseColor("#262A34"))
+            setColor(Color.parseColor("#CBD5E1"))
+            cornerRadius = dpToPx(10f)
         }
 
-        val dialog = AlertDialog.Builder(this)
-            .setCustomTitle(titleView)
-            .setView(scrollContainer)
-            .setPositiveButton("MENGERTI", null)
-            .create()
-
-        dialog.show()
-        dialog.window?.setBackgroundDrawable(dialogBg)
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.apply {
-            setTextColor(Color.parseColor("#F8FAFC"))
+        val btnClose = AppCompatButton(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                dpToPx(46f).toInt()
+            ).apply {
+                topMargin = dpToPx(20f).toInt()
+            }
+            background = btnBg
+            stateListAnimator = null
+            elevation = 0f
+            text = "MENGERTI"
+            isAllCaps = true
+            setTextColor(Color.parseColor("#0D0E12"))
+            textSize = 13f
             typeface = Typeface.create("monospace", Typeface.BOLD)
+            letterSpacing = 0.1f
+            gravity = Gravity.CENTER
+            setOnClickListener {
+                dialog.dismiss()
+            }
+        }
+        rootCard.addView(btnClose)
+
+        dialog.setContentView(rootCard)
+        dialog.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            setDimAmount(0.75f)
+            val widthPx = (resources.displayMetrics.widthPixels * 0.90f).toInt()
+            setLayout(widthPx, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.show()
+    }
+
+    private fun createPracticeSection(title: String, description: String): LinearLayout {
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+
+            val tvTitle = TextView(this@MainActivity).apply {
+                text = title
+                setTextColor(Color.parseColor("#F8FAFC"))
+                textSize = 14f
+                typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            }
+
+            val tvDesc = TextView(this@MainActivity).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    topMargin = dpToPx(4f).toInt()
+                }
+                text = description
+                setTextColor(Color.parseColor("#94A3B8"))
+                textSize = 13f
+                setLineSpacing(dpToPx(2f), 1.0f)
+            }
+
+            addView(tvTitle)
+            addView(tvDesc)
+        }
+    }
+
+    private fun createDialogDivider(marginTopDp: Float, marginBottomDp: Float): View {
+        return View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                dpToPx(1f).toInt().coerceAtLeast(1)
+            ).apply {
+                topMargin = dpToPx(marginTopDp).toInt()
+                bottomMargin = dpToPx(marginBottomDp).toInt()
+            }
+            setBackgroundColor(Color.parseColor("#262A34"))
         }
     }
 
     private fun resetAll() {
         etTagId.text.clear()
         etTolerance.setText("0.5")
+        setTodayDate()
+
         etOldCoef1.text.clear()
         etActual1.text.clear()
         etDisplay1.text.clear()
