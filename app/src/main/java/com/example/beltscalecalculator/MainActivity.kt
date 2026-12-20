@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
@@ -125,7 +126,8 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         supportActionBar?.hide()
-        window.statusBarColor = Color.parseColor("#0D0E12")
+        window.statusBarColor = Color.parseColor("#000000")
+        window.navigationBarColor = Color.parseColor("#000000")
         setContentView(R.layout.activity_main)
 
         initViews()
@@ -602,7 +604,7 @@ class MainActivity : AppCompatActivity() {
         val targetHeight = (view.height * scaleFactor).toInt().coerceAtLeast(1)
         val bitmap = Bitmap.createBitmap(targetWidth, targetHeight, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        canvas.drawColor(Color.parseColor("#0D0E12"))
+        canvas.drawColor(Color.parseColor("#000000"))
         canvas.scale(scaleFactor, scaleFactor)
         view.draw(canvas)
         return bitmap
@@ -675,11 +677,49 @@ class MainActivity : AppCompatActivity() {
                Combined Coef berguna untuk mengevaluasi konsistensi rata-rata span dari seluruh material yang ditimbang.
         """.trimIndent()
 
-        AlertDialog.Builder(this)
-            .setTitle("Best Practice Lapangan")
-            .setMessage(message)
+        val padH = dpToPx(22f).toInt()
+        val padTop = dpToPx(20f).toInt()
+        val padBottom = dpToPx(10f).toInt()
+
+        val titleView = TextView(this).apply {
+            text = "Best Practice Lapangan"
+            setTextColor(Color.parseColor("#F8FAFC"))
+            textSize = 18f
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            setPadding(padH, padTop, padH, dpToPx(8f).toInt())
+        }
+
+        val messageView = TextView(this).apply {
+            text = message
+            setTextColor(Color.parseColor("#CBD5E1"))
+            textSize = 13f
+            setLineSpacing(dpToPx(3f), 1.0f)
+            setPadding(padH, dpToPx(4f).toInt(), padH, padBottom)
+        }
+
+        val scrollContainer = ScrollView(this).apply {
+            addView(messageView)
+        }
+
+        val dialogBg = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            setColor(Color.parseColor("#121419"))
+            cornerRadius = dpToPx(16f)
+            setStroke(dpToPx(1f).toInt(), Color.parseColor("#262A34"))
+        }
+
+        val dialog = AlertDialog.Builder(this)
+            .setCustomTitle(titleView)
+            .setView(scrollContainer)
             .setPositiveButton("MENGERTI", null)
-            .show()
+            .create()
+
+        dialog.show()
+        dialog.window?.setBackgroundDrawable(dialogBg)
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.apply {
+            setTextColor(Color.parseColor("#F8FAFC"))
+            typeface = Typeface.create("monospace", Typeface.BOLD)
+        }
     }
 
     private fun resetAll() {
