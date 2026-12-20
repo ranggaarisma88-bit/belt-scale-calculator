@@ -16,18 +16,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Permanent Signing Key
+      - name: Restore or Create Permanent Signing Key
+        id: cache-keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: permanent-debug-keystore-v1
+
+      - name: Generate Signing Key If Not Cached
+        if: steps.cache-keystore.outputs.cache-hit != 'true'
         run: |
           mkdir -p ~/.android
-          if [ ! -f debug.keystore ]; then
-            keytool -genkey -noprompt -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=BeltScale,O=FieldTool,C=ID"
-            git config user.name "github-actions"
-            git config user.email "github-actions@github.com"
-            git add debug.keystore
-            git commit -m "Save permanent signing keystore [skip ci]"
-            git push
-          fi
-          cp debug.keystore ~/.android/debug.keystore
+          keytool -genkey -noprompt -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=BeltScale,O=FieldTool,C=ID"
 
       - name: Generate Premium Glow Drawables & Fix XML
         run: |
@@ -135,5 +135,5 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Belt Scale Calculator v1.0.${{ github.run_number }}
-          body: "Upgrade UI Premium: Ripple glow effect, active input border, dan subtle card gradient."
+          body: "Build otomatis Android Native (OLED Dark + Ripple Glow + Permanent Cache Keystore)."
           files: BeltScaleCalculator.apk
