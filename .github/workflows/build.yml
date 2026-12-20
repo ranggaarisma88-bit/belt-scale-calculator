@@ -29,7 +29,7 @@ jobs:
           fi
           cp debug.keystore ~/.android/debug.keystore
 
-      - name: Generate Drawables & Fix XML
+      - name: Generate Premium Glow Drawables & Fix XML
         run: |
           mkdir -p app/src/main/res/drawable
 
@@ -49,36 +49,64 @@ jobs:
           cat << 'EOF' > app/src/main/res/drawable/bg_card.xml
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://android.com">
-              <solid android:color="#16181D" />
-              <stroke android:width="1dp" android:color="#262932" />
+              <gradient
+                  android:angle="135"
+                  android:startColor="#191C23"
+                  android:endColor="#121419" />
+              <stroke android:width="1dp" android:color="#2C313D" />
               <corners android:radius="14dp" />
           </shape>
           EOF
 
           cat << 'EOF' > app/src/main/res/drawable/bg_input.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://android.com">
-              <solid android:color="#0F1115" />
-              <stroke android:width="1dp" android:color="#262932" />
-              <corners android:radius="8dp" />
-          </shape>
+          <selector xmlns:android="http://android.com">
+              <item android:state_focused="true">
+                  <shape>
+                      <solid android:color="#0D1015" />
+                      <stroke android:width="1.2dp" android:color="#38BDF8" />
+                      <corners android:radius="8dp" />
+                  </shape>
+              </item>
+              <item>
+                  <shape>
+                      <solid android:color="#0D0F13" />
+                      <stroke android:width="1dp" android:color="#262A34" />
+                      <corners android:radius="8dp" />
+                  </shape>
+              </item>
+          </selector>
           EOF
 
           cat << 'EOF' > app/src/main/res/drawable/bg_btn_white.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://android.com">
-              <solid android:color="#E2E8F0" />
-              <corners android:radius="10dp" />
-          </shape>
+          <ripple xmlns:android="http://android.com"
+              android:color="#400284C7">
+              <item>
+                  <shape>
+                      <gradient
+                          android:angle="90"
+                          android:startColor="#CBD5E1"
+                          android:endColor="#F8FAFC" />
+                      <stroke android:width="1dp" android:color="#FFFFFF" />
+                      <corners android:radius="10dp" />
+                  </shape>
+              </item>
+          </ripple>
           EOF
 
           cat << 'EOF' > app/src/main/res/drawable/bg_btn_dark.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://android.com">
-              <solid android:color="#16181D" />
-              <stroke android:width="1dp" android:color="#2E323E" />
-              <corners android:radius="10dp" />
-          </shape>
+          <ripple xmlns:android="http://android.com"
+              android:color="#3338BDF8">
+              <item>
+                  <shape>
+                      <solid android:color="#171A21" />
+                      <stroke android:width="1dp" android:color="#333947" />
+                      <corners android:radius="10dp" />
+                  </shape>
+              </item>
+          </ripple>
           EOF
 
           NS_ANDROID=$(echo "aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk" | base64 -d)
@@ -107,5 +135,5 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Belt Scale Calculator v1.0.${{ github.run_number }}
-          body: "Build otomatis Android Native (Charcoal Dark Industrial + Signed Keystore)."
+          body: "Upgrade UI Premium: Ripple glow effect, active input border, dan subtle card gradient."
           files: BeltScaleCalculator.apk
