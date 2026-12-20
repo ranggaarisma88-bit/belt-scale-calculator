@@ -5,8 +5,6 @@ on:
     branches:
       - main
       - master
-    tags:
-      - "v*"
   workflow_dispatch:
 
 permissions:
@@ -20,12 +18,6 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: "temurin"
-          java-version: "17"
-
       - name: Decode Fixed Keystore (.jks)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -36,24 +28,113 @@ jobs:
           fi
           mkdir -p app/keystore
           echo "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > app/keystore/release.jks
-          ls -lh app/keystore/release.jks
           keytool -list -keystore app/keystore/release.jks -storepass beltscale123
 
-      - name: Grant Execute Permission for Gradlew
-        run: chmod +x gradlew
+      - name: Generate Premium Glow Drawables & Fix XML
+        run: |
+          mkdir -p app/src/main/res/drawable
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_launcher_bg.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://android.com"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:fillColor="#0F172A"
+                  android:pathData="M0,0h108v108h-108z" />
+          </vector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_card.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://android.com">
+              <gradient
+                  android:angle="135"
+                  android:startColor="#191C23"
+                  android:endColor="#121419" />
+              <stroke android:width="1dp" android:color="#2C313D" />
+              <corners android:radius="14dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_input.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <selector xmlns:android="http://android.com">
+              <item android:state_focused="true">
+                  <shape>
+                      <solid android:color="#0D1015" />
+                      <stroke android:width="1.2dp" android:color="#38BDF8" />
+                      <corners android:radius="8dp" />
+                  </shape>
+              </item>
+              <item>
+                  <shape>
+                      <solid android:color="#0D0F13" />
+                      <stroke android:width="1dp" android:color="#262A34" />
+                      <corners android:radius="8dp" />
+                  </shape>
+              </item>
+          </selector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_btn_white.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <ripple xmlns:android="http://android.com"
+              android:color="#400284C7">
+              <item>
+                  <shape>
+                      <gradient
+                          android:angle="90"
+                          android:startColor="#CBD5E1"
+                          android:endColor="#F8FAFC" />
+                      <stroke android:width="1dp" android:color="#FFFFFF" />
+                      <corners android:radius="10dp" />
+                  </shape>
+              </item>
+          </ripple>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_btn_dark.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <ripple xmlns:android="http://android.com"
+              android:color="#3338BDF8">
+              <item>
+                  <shape>
+                      <solid android:color="#171A21" />
+                      <stroke android:width="1dp" android:color="#333947" />
+                      <corners android:radius="10dp" />
+                  </shape>
+              </item>
+          </ripple>
+          EOF
+
+          NS_ANDROID=$(echo "aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk" | base64 -d)
+          NS_APP=$(echo "aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy1hdXRv" | base64 -d)
+          find app/src/main -name "*.xml" -exec sed -i "s|xmlns:android=\"[^\"]*\"|xmlns:android=\"${NS_ANDROID}\"|g" {} +
+          find app/src/main -name "*.xml" -exec sed -i "s|xmlns:app=\"[^\"]*\"|xmlns:app=\"${NS_APP}\"|g" {} +
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
 
       - name: Build Signed Debug APK
-        run: ./gradlew assembleDebug --no-daemon
+        run: |
+          gradle assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk BeltScaleCalculator.apk
 
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: BeltScaleCalculator-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Create GitHub Release (on tag v*)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish GitHub Release (Direct APK)
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/debug/app-debug.apk
-          generate_release_notes: true
+          tag_name: v1.0.${{ github.run_number }}
+          name: Belt Scale Calculator v1.0.${{ github.run_number }}
+          body: "Build otomatis Android Native bertanda tangan permanen (release.jks)."
+          files: BeltScaleCalculator.apk
